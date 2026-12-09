@@ -1,5 +1,6 @@
 $ErrorActionPreference = 'Stop'
-Set-Location $PSScriptRoot
+$repoRoot = Split-Path -Parent $PSScriptRoot
+Set-Location $repoRoot
 $taskName = 'Computer MCP'
 $data = Join-Path $env:LOCALAPPDATA 'ComputerMCP'
 $port = 18765
@@ -31,7 +32,7 @@ cargo build --release --locked
 if ($LASTEXITCODE -ne 0) { throw 'Rust build failed.' }
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent().Name
 $principal = New-ScheduledTaskPrincipal -UserId $identity -LogonType Interactive -RunLevel Limited
-$action = New-ScheduledTaskAction -Execute (Join-Path $PSScriptRoot 'target\release\computer-mcp.exe') -WorkingDirectory $PSScriptRoot
+$action = New-ScheduledTaskAction -Execute (Join-Path $repoRoot 'target\release\computer-mcp.exe') -WorkingDirectory $repoRoot
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $identity
 $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
@@ -42,7 +43,7 @@ for ($i=0; $i -lt 30; $i++) {
     Start-Sleep -Seconds 1
 }
 if ($health.status -ne 'ok') { throw "MCP did not start. Check $data\startup-error.txt." }
-uv run --no-project python verify.py
+uv run --no-project python tests\verify.py
 if ($LASTEXITCODE -ne 0) { throw 'Local verification failed: Funnel not enabled.' }
 tailscale funnel --bg --https=443 "http://127.0.0.1:$port"
 if ($LASTEXITCODE -ne 0) { throw 'Funnel setup failed.' }

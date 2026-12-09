@@ -265,7 +265,7 @@ async fn mcp(State(a): State<Shared>, h: HeaderMap, req: Request<Body>) -> Respo
     Json(json!({"jsonrpc":"2.0","id":id,"result":reply})).into_response()
 }
 async fn admin_index() -> Html<&'static str> {
-    Html(include_str!("../index.html"))
+    Html(include_str!("../ui/index.html"))
 }
 async fn admin_config(State(a): State<Shared>) -> Json<Value> {
     let cfg = a.cfg.lock().unwrap().clone();
