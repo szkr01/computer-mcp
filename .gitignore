@@ -27,3 +27,10 @@ desktop.ini
 .vscode/
 .idea/
 *.iml
+
+# Local credentials and runtime data
+.env
+.env.*
+config.json
+*.sqlite3
+*.sqlite3-*
