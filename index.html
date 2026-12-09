@@ -46,7 +46,8 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 .cm-dash-kpi-label{display:flex;justify-content:space-between;align-items:center;color:var(--secondary);font-size:14px;font-weight:500}
 .cm-dash-kpi-value{font-size:34px;font-weight:650;letter-spacing:-1px;line-height:1.2;margin:10px 0 7px;font-variant-numeric:tabular-nums}
 .cm-dash-kpi-note{font-size:12px;color:var(--muted)}
-.cm-dash-split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:18px;align-items:start}
+.cm-dash-split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:18px;align-items:stretch}
+.cm-dash-split > .cm-dash-panel{display:flex;flex-direction:column}
 .cm-dash-panel{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .cm-dash-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 20px;border-bottom:1px solid var(--line)}
 .cm-dash-panel-head h2{font-size:16px;font-weight:650;margin:0 0 4px}
@@ -68,7 +69,10 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 .cm-dash-health-row{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0;font-size:13px}
 .cm-dash-health-row i{height:8px;width:8px;border-radius:50%}
 .cm-dash-health-row strong{font-weight:600;font-variant-numeric:tabular-nums}
-.cm-dash-content{padding:6px 20px 12px}
+.cm-dash-content{padding:6px 20px 12px;flex:1;display:flex;flex-direction:column;min-height:0}
+#dash-tools>.cm-dash-table{flex:1}
+#dash-tools .cm-dash-table :is(th,td):nth-child(2){padding-inline:12px}
+#dash-tools .cm-dash-table :is(th,td):nth-child(3){white-space:nowrap}
 .cm-dash-table{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed;font-size:13px}
 .cm-dash-table th{color:var(--muted);font-size:11px;font-weight:500;padding:10px 0;border-bottom:1px solid var(--line)}
 .cm-dash-table td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}
@@ -77,7 +81,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 .cm-dash-table button{text-align:left;width:100%;overflow-wrap:anywhere}
 .cm-dash-table button:hover{color:var(--accent)}
 .cm-dash-tool-label{font-family:Consolas,monospace;font-size:12px}
-.cm-dash-meter{height:7px;background:var(--hover);border-radius:2px;margin:0 16px;overflow:hidden}
+.cm-dash-meter{height:8px;background:var(--hover);border-radius:2px;overflow:hidden}
 .cm-dash-meter i{display:block;height:100%;background:var(--accent);border-radius:2px}
 .cm-dash-recent{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;width:100%;text-align:left;border-bottom:1px solid var(--line)}
 .cm-dash-recent:last-child{border-bottom:0}
@@ -398,7 +402,7 @@ function dashChart(items){const e=$('dashboard-chart');e.replaceChildren();const
  const slot=w/items.length;items.forEach((v,i)=>{const x=left+slot*(i+.5),barH=h*v.value/max;if(v.value){const bar=svgNode('rect',{x:x-slot*.33,y:top+h-barH,width:slot*.66,height:Math.max(1,barH),rx:2,class:'bar'});bar.append(svgNode('title',{},v.full+' · '+v.value+' calls'));svg.append(bar)}if(v.label)svg.append(svgNode('text',{x,y:H-10,'text-anchor':'middle'},v.label))});e.append(svg)}
 function dashHealth(t){const e=$('dash-health');e.replaceChildren();const values=[['Success',t.success,'var(--success)'],['Errors',t.errors,'var(--error)'],['Running',Math.max(0,t.calls-t.completed),'var(--accent)'],['Other',Math.max(0,t.completed-t.success-t.errors),'var(--muted)']];let angle=0;const stops=[];for(const [,n,c]of values){if(!n)continue;const start=angle;angle+=n/Math.max(1,t.calls)*360;stops.push(c+' '+start+'deg '+angle+'deg')}const ring=node('div','cm-dash-ring');ring.style.background=stops.length?'conic-gradient('+stops.join(',')+')':'var(--hover)';const center=node('div');center.append(node('strong','',t.completed?Math.round(t.success/t.completed*100)+'%':'—'),node('small','','success rate'));ring.append(center);const list=node('div','cm-dash-health-list');for(const [name,n,c]of values){const r=node('div','cm-dash-health-row'),d=node('i');d.style.background=c;r.append(d,node('span','',name),node('strong','',n.toLocaleString()));list.append(r)}e.append(ring,list)}
 function dashTable(id,headers,widths){const e=$(id);e.replaceChildren();const table=node('table','cm-dash-table'),thead=node('thead'),tr=node('tr');headers.forEach((h,i)=>{const th=node('th','',h);th.style.width=widths[i];tr.append(th)});thead.append(tr);const tbody=node('tbody');table.append(thead,tbody);e.append(table);return tbody}
-function dashTools(items){const e=$('dash-tools');if(!items.length){e.replaceChildren(empty());return}const body=dashTable('dash-tools',['Operation','Relative usage','Calls'],['42%','43%','15%']),max=Math.max(1,...items.map(x=>x.calls));for(const x of items.slice(0,6)){const r=node('tr'),name=node('td'),btn=node('button','cm-dash-tool-label',x.name);btn.onclick=()=>openTrace({q:x.name,kind:'tool'});name.append(btn);const barCell=node('td'),bar=node('div','cm-dash-meter'),fill=node('i');fill.style.width=x.calls/max*100+'%';bar.append(fill);barCell.append(bar);r.append(name,barCell,node('td','',x.calls.toLocaleString()));body.append(r)}}
+function dashTools(items){const e=$('dash-tools');if(!items.length){e.replaceChildren(empty());return}const body=dashTable('dash-tools',['Operation','Relative usage','Calls'],['35%','55%','10%']),max=Math.max(1,...items.map(x=>x.calls));for(const x of items.slice(0,6)){const r=node('tr'),name=node('td'),btn=node('button','cm-dash-tool-label',x.name);btn.onclick=()=>openTrace({q:x.name,kind:'tool'});name.append(btn);const barCell=node('td'),bar=node('div','cm-dash-meter'),fill=node('i');fill.style.width=x.calls/max*100+'%';bar.append(fill);barCell.append(bar);r.append(name,barCell,node('td','',x.calls.toLocaleString()));body.append(r)}}
 function dashRecent(items){const e=$('dashboard-recent');e.replaceChildren();if(!items.length){e.append(empty());return}for(const x of items.slice(0,5)){const row=node('button','cm-dash-recent'),c=node('div','min-w-0');c.append(node('strong','',x.name),node('span','cm-dash-row-note',x.request||x.status));row.append(dot(x.status),c,node('time','',fmtTime(x.started).slice(0,8)));row.onclick=()=>openTrace({id:x.id});e.append(row)}}
 function dashFolders(items){const e=$('dashboard-folders');if(!items.length){e.replaceChildren(empty());return}const body=dashTable('dashboard-folders',['Folder path','Calls'],['86%','14%']);for(const x of items.slice(0,6)){const r=node('tr'),cell=node('td'),btn=node('button','cm-dash-tool-label',x.name);btn.title=x.name;btn.onclick=()=>openTrace({q:x.name,kind:'tool'});cell.append(btn);r.append(cell,node('td','',x.calls.toLocaleString()));body.append(r)}}
 function dashCommands(items){const e=$('dashboard-commands');if(!items.length){e.replaceChildren(empty());return}const body=dashTable('dashboard-commands',['Command','Time'],['81%','19%']);for(const x of items.slice(0,6)){const r=node('tr'),cell=node('td'),btn=node('button','cm-dash-tool-label');btn.append(node('span','',x.command),node('span','cm-dash-row-note',x.cwd||'Default directory'));btn.onclick=()=>openTrace({id:x.id});cell.append(btn);r.append(cell,node('td','',fmtTime(x.started).slice(0,8)));body.append(r)}}

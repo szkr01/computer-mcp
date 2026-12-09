@@ -25,6 +25,12 @@ try{
   const js=async expression=>(await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})).result.value;
   await eventually(()=>js("document.getElementById('connection-state')?.textContent==='Live' && document.querySelectorAll('#dashboard-metrics .cm-dash-kpi').length===4"));
   await eventually(()=>js("document.querySelector('#dashboard-chart svg') && document.querySelector('#dash-health .cm-dash-ring') && document.querySelector('#dash-tools table')"));
+  const checkDashAlignment=async()=>assert.ok(await js("(()=>{const a=document.getElementById('dash-tools').closest('section').getBoundingClientRect(),b=document.getElementById('dashboard-recent').closest('section').getBoundingClientRect(),h=document.querySelector('#dash-tools th:nth-child(2)').getBoundingClientRect(),bar=document.querySelector('#dash-tools .cm-dash-meter').getBoundingClientRect();return Math.abs(a.bottom-b.bottom)<1 && Math.abs(a.top-b.top)<1 && Math.abs(bar.left-h.left-12)<1})()"),'Dashboard ranking alignment');
+  await checkDashAlignment();
+  await cdp('Emulation.setDeviceMetricsOverride',{width:2048,height:1120,deviceScaleFactor:1,mobile:false});
+  await checkDashAlignment();
+  const wideShot=await cdp('Page.captureScreenshot',{format:'png'});await writeFile(join(tmpdir(),'computer-mcp-dashboard-wide.png'),Buffer.from(wideShot.data,'base64'));
+  await cdp('Emulation.clearDeviceMetricsOverride');
   const dashShot=await cdp('Page.captureScreenshot',{format:'png'});await writeFile(join(tmpdir(),'computer-mcp-dashboard.png'),Buffer.from(dashShot.data,'base64'));
   await js("document.querySelector('[data-nav=activity]').click()");
   const rows=await eventually(()=>js("document.querySelectorAll('#activity-rows [data-eventid]').length"));
