@@ -153,6 +153,18 @@ try{
   assert.equal(count,25);
   await js("document.querySelector('[data-nav=instructions]').click()");
   assert.ok(await js("document.getElementById('instructions').value.length>0"));
+  assert.ok(await js("document.querySelector('#instruction-file').textContent.includes('instructions.md')&&document.getElementById('save').disabled"));
+  await js("(()=>{const e=document.getElementById('instructions');e.value='# Instructions\\n\\n- **Important**: Use `PowerShell`.\\n> Check files before editing.\\n\\n```powershell\\nGet-Content sample.txt\\n```\\n'+('Long line of instructions for wrapping. '.repeat(30))+'\\n'+Array.from({length:60},(_,i)=>'Line '+i).join('\\n');e.dispatchEvent(new Event('input'));e.setSelectionRange(2,2);e.dispatchEvent(new Event('keyup'));return true})()");
+  assert.ok(await js("document.querySelector('.cm-md-heading')&&document.querySelector('.cm-md-code')&&document.querySelector('.cm-md-emphasis')&&document.querySelector('#instruction-file[data-dirty=true]')&&!document.getElementById('save').disabled"));
+  assert.equal(await js("document.getElementById('instruction-cursor').textContent"),'Ln 1, Col 3');
+  assert.ok(await js("Math.abs(document.getElementById('instructions').scrollHeight-document.getElementById('instruction-highlight').scrollHeight)<=23"),'Editor overlay wrapping matches textarea');
+  await js("document.getElementById('instructions').scrollTop=500;document.getElementById('instructions').dispatchEvent(new Event('scroll'))");
+  assert.equal(await js("document.getElementById('instruction-highlight').scrollTop"),await js("document.getElementById('instructions').scrollTop"));
+  await js("document.getElementById('instructions').scrollTop=0;document.getElementById('instructions').dispatchEvent(new Event('scroll'))");
+  const mdShot=await cdp('Page.captureScreenshot',{format:'png'});await writeFile(join(tmpdir(),'computer-mcp-instructions.png'),Buffer.from(mdShot.data,'base64'));
+  await js("document.getElementById('revert').click()");
+  assert.ok(await js("document.getElementById('instructions').value===config.instructions&&document.getElementById('save').disabled"));
+
   await js("document.querySelector('[data-nav=processes]').click()");
   await eventually(()=>js("document.getElementById('process-list').children.length>0"));
   await js("document.querySelector('[data-nav=connection]').click()");
