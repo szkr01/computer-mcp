@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="assets/icon.png" width="56" height="56" alt="Computer MCP">
+</p>
+
 # Computer MCP
 
 Gemini から自分の Windows PC を直接操作・確認できるようにする、個人向けの常駐 MCP サーバーです。タスクトレイに常駐し、Tailscale Funnel 経由で安全に Gemini Connected App と接続できます。

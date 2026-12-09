@@ -5,8 +5,27 @@ use windows_sys::Win32::{
     UI::{Shell::*, WindowsAndMessaging::*},
 };
 const TRAY_MSG: u32 = WM_APP + 1;
+const TRAY_ICON_PNG: &[u8] = include_bytes!("../assets/tray-icon.png");
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain([0]).collect()
+}
+unsafe fn load_tray_icon() -> (HICON, bool) {
+    unsafe {
+        let icon = CreateIconFromResourceEx(
+            TRAY_ICON_PNG.as_ptr(),
+            TRAY_ICON_PNG.len() as u32,
+            1,
+            0x0003_0000,
+            0,
+            0,
+            LR_DEFAULTCOLOR,
+        );
+        if !icon.is_null() {
+            (icon, true)
+        } else {
+            (LoadIconW(null_mut(), IDI_APPLICATION), false)
+        }
+    }
 }
 pub fn error(message: &str) {
     unsafe {
@@ -102,17 +121,21 @@ pub fn run(errors: Receiver<String>) {
             error("Cannot create task tray window.");
             return;
         }
+        let (tray_icon, owned_icon) = load_tray_icon();
         let mut data: NOTIFYICONDATAW = std::mem::zeroed();
         data.cbSize = std::mem::size_of::<NOTIFYICONDATAW>() as u32;
         data.hWnd = hwnd;
         data.uID = 1;
         data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
         data.uCallbackMessage = TRAY_MSG;
-        data.hIcon = LoadIconW(null_mut(), IDI_APPLICATION);
+        data.hIcon = tray_icon;
         let tip = wide("Computer MCP - Open dashboard");
         data.szTip[..tip.len()].copy_from_slice(&tip);
         if Shell_NotifyIconW(NIM_ADD, &data) == 0 {
             error("Cannot create task tray icon.");
+            if owned_icon {
+                DestroyIcon(tray_icon);
+            }
             DestroyWindow(hwnd);
             return;
         }
@@ -132,6 +155,9 @@ pub fn run(errors: Receiver<String>) {
             std::thread::sleep(Duration::from_millis(30));
         }
         Shell_NotifyIconW(NIM_DELETE, &data);
+        if owned_icon {
+            DestroyIcon(tray_icon);
+        }
         DestroyWindow(hwnd);
     }
 }
