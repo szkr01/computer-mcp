@@ -82,14 +82,14 @@ uv run --no-project python tests/verify.py --public
 
 ---
 
-## Step 5: Gemini への接続案内
+## Step 5: AI サービスへの接続案内
 
 ここからはユーザーのブラウザ操作になります。以下を案内してください。
 
 1. ブラウザで `http://127.0.0.1:18766/` を開く（またはタスクトレイの **Computer MCP** アイコンをクリック）。
 2. **Connection** タブに表示される **MCP URL** と **Passphrase** を確認する。
-3. Gemini の `設定 > Connected Apps > Custom apps`（または Developer Mode）に **MCP URL** を登録する。
-4. ブラウザで開く同意画面に **Passphrase** を入力して認可を完了する。
+3. お使いの MCP 対応 AI サービスのカスタム MCP／コネクタ設定画面に **MCP URL** を登録する。
+4. ブラウザで開く OAuth 同意画面に **Passphrase** を入力して認可を完了する。
 
 ---
 

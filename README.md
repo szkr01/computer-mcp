@@ -1,6 +1,6 @@
 # Computer MCP
 
-Gemini から自分の Windows PC を直接操作・確認できるようにする、個人向けの常駐 MCP サーバーです。タスクトレイに常駐し、Tailscale Funnel 経由で安全に Gemini Connected App と接続できます。
+MCP（Model Context Protocol）に対応した各種 AI サービス・クライアントから、自分の Windows PC を直接操作・確認できるようにする個人向けの常駐 MCP サーバーです。タスクトレイに常駐し、Tailscale Funnel 経由で安全にリモート MCP 接続を提供できます。
 
 ## できること
 
@@ -31,11 +31,11 @@ cd computer-mcp
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1
 ```
 
-## Gemini との接続
+## AI サービスとの接続
 
 1. インストール完了後、タスクトレイの **Computer MCP** アイコンをクリックするか、ブラウザで `http://127.0.0.1:18766/` を開きます。
 2. **Connection** タブに表示される **MCP URL** と **Passphrase** を確認します。
-3. Gemini の `設定 > Connected Apps > Custom apps`（または Developer Mode）に **MCP URL** を入力し、認可画面で **Passphrase** を入力すると接続が完了します。
+3. お使いの MCP 対応 AI サービスのカスタム MCP／コネクタ設定画面に **MCP URL** を登録し、OAuth 認可画面で **Passphrase** を入力すると接続が完了します。
 
 ## アンインストール
 
