@@ -14,6 +14,8 @@
 
 タスクトレイに常駐し、Tailscale Funnel 経由で Gemini Connected App と安全に接続します。管理ダッシュボードはローカル (`127.0.0.1:18766`) のみで動作し、外部には公開されません。
 
+![Computer MCP のアクティビティ履歴画面](assets/activity.png)
+
 ## できること
 
 | カテゴリ | 機能 |
