@@ -1,81 +1,53 @@
 # Computer MCP
 
-Windows task-tray MCP server for a personal Gemini Connected App (Rust). Public Streamable HTTP runs on `127.0.0.1:18765` through Tailscale Funnel; the management API and embedded single-file HTML dashboard run on `127.0.0.1:18766` and are never routed through Funnel.
+Gemini から自分の Windows PC を直接操作・確認できるようにする、個人向けの常駐 MCP サーバーです。タスクトレイに常駐し、Tailscale Funnel 経由で安全に Gemini Connected App と接続できます。
 
-## Repository Structure
+## できること
+
+- **ファイル・ドキュメント操作**: テキスト・画像・URL の読み書き、正確な差分編集、ディレクトリ操作、正規表現による高速ファイル／内容検索。Word (`.docx`)・Excel (`.xlsx`)・PDF の読み書きにも対応しています。
+- **コマンド・プロセス実行**: PowerShell コマンドの単発実行、対話型セッション（ConPTY）を含む常駐プロセスの起動・入出力、OS プロセスの一覧確認・終了。
+- **画面キャプチャ**: 現在の Windows デスクトップ（全モニター／プライマリ）をスクリーンショットとして取得。画像はローカル履歴 DB のみに保存され、不要なファイルは残しません。
+- **ローカル管理ダッシュボード**: タスクトレイまたは `http://127.0.0.1:18766/` から利用状況・アクティビティ履歴・統計を確認でき、ツール単位の ON/OFF、共通システム指示（Markdown）の編集、接続クライアントの失効を行えます。
+
+> **セキュリティ設計**: 管理画面 (`127.0.0.1:18766`) はローカル専用で外部には公開されません。外部公開される MCP エンドポイント (`127.0.0.1:18765` → Tailscale Funnel) は OAuth 2.1（PKCE S256・ワンタイムコード・パスフレーズ同意・ローテーション付きリフレッシュトークン）で保護されます。
+
+## インストール
+
+### AI エージェントに任せる（推奨）
+
+お使いの AI コーディングエージェント（Claude Code / Codex / Gemini CLI / Cursor など）に、以下をそのままコピーして貼り付けてください。同梱の [`INSTALL.md`](INSTALL.md) に沿って環境確認からセットアップまで進めます。
 
 ```text
-computer-mcp/
-├── src/                  # Rust MCP server, OAuth, history DB, tray, and Windows tools
-│   ├── main.rs           # Entry point, HTTP routers, config, SSE updates
-│   ├── auth.rs           # OAuth 2.1 (PKCE S256, DCR, rotating refresh tokens)
-│   ├── tools.rs          # MCP tool catalog and Windows execution handlers
-│   ├── documents.rs      # PDF, DOCX, and Excel/XLSX handlers
-│   ├── screenshot.rs     # Native Windows desktop screenshot capture
-│   ├── history.rs        # SQLite activity history and analytics queries
-│   └── tray.rs           # Windows system tray integration
-├── ui/
-│   └── index.html        # Embedded single-file management dashboard UI
-├── scripts/
-│   ├── install.ps1       # Release build, scheduled task setup, smoke test, Funnel
-│   └── uninstall.ps1     # Stop scheduled task and disable Tailscale Funnel
-├── tests/
-│   ├── verify.py         # End-to-end OAuth and MCP smoke verification
-│   ├── verify-history.py # Activity history and image artifact verification
-│   └── verify-ui.mjs     # Headless Chrome DevTools UI verification
-├── docs/
-│   └── DESIGN_0020.md    # Neutral UI design tokens and layout reference
-└── .github/workflows/
-    └── ci.yml            # Windows CI (rustfmt, cargo check, cargo test)
+https://github.com/szkr01/computer-mcp の INSTALL.md を読んで、このPCにインストールとセットアップを行ってください。環境変更を伴う手順の前は確認してください。
 ```
 
-## Install
+### 手動でインストールする場合
 
-Requires Rust (MSVC), Tailscale, PowerShell 5.1/7, and `uv` for smoke verification. Run from the repository root:
+Windows 環境に Rust (MSVC)・Tailscale・`uv` が入っている状態で、リポジトリルートから実行します（詳しい前提条件やトラブルシューティングは [`INSTALL.md`](INSTALL.md) を参照してください）。
 
 ```powershell
+git clone https://github.com/szkr01/computer-mcp.git
+cd computer-mcp
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1
 ```
 
-The app starts at Windows logon via the non-elevated interactive scheduled task `"Computer MCP"`. Click the Computer MCP tray icon to open the dashboard, or visit `http://127.0.0.1:18766/`.
+## Gemini との接続
 
-In **Connection**, copy the MCP URL and passphrase, then enter the URL in Gemini `Settings > Connected Apps > Custom apps` (or Gemini Developer Mode) and complete the passphrase consent screen. Dynamic Client Registration (DCR) registers the OAuth client automatically. Existing connections from a different server may require removal and re-registration.
+1. インストール完了後、タスクトレイの **Computer MCP** アイコンをクリックするか、ブラウザで `http://127.0.0.1:18766/` を開きます。
+2. **Connection** タブに表示される **MCP URL** と **Passphrase** を確認します。
+3. Gemini の `設定 > Connected Apps > Custom apps`（または Developer Mode）に **MCP URL** を入力し、認可画面で **Passphrase** を入力すると接続が完了します。
 
-The server enforces PKCE S256, Google callback allowlist, one-time authorization codes, cookie-bound consent, and rotating refresh tokens. Passphrase and token state are stored under `%LOCALAPPDATA%\ComputerMCP` with restricted ACLs.
+## アンインストール
 
-To remove autostart and public Funnel exposure:
+自動起動（タスクスケジューラ）と Tailscale Funnel の公開設定を解除します。ソースコードや `%LOCALAPPDATA%\ComputerMCP` のデータは残ります。
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\uninstall.ps1
 ```
 
-OAuth state can be removed manually after stopping the app. The source repository is retained.
+## 開発・検証
 
-## Dashboard
-
-- **Dashboard**: Tool calls, success rate, distinct recorded folders, and execution time for today or the last 7/30 days; hourly/daily charts, result breakdown, tool rankings, frequent folders, and recent commands.
-- **Activity**: Individual event timeline with chronological order and elapsed-time views, DAW-style zoom/pan controls, continuous virtual scrolling, readable initialization instructions, syntax-highlighted JSON, tool schema, and timing tabs. Image results are stored in SQLite and can be previewed after the original file is removed. Only server-observable MCP events are displayed.
-- **Calendar**: Monthly tool-call counts, errors, and daily history.
-- **Statistics**: Selectable date ranges, daily/hourly activity, tool rankings, explicit folder path, and command rankings. Folder information comes from recorded tool parameters and working directories, not filesystem monitoring.
-- **Tools**: Enable or disable individual tools. Disabled tools are rejected on the server even if the client uses a cached schema.
-- **Instructions**: Full-height Markdown editor for the global `initialize.instructions` string. Changes take effect on the next client initialization; reconnect if cached.
-- **Processes**: Persistent shell sessions and status.
-- **Connection**: Endpoint URL, passphrase, Tailscale Funnel status, authorized OAuth clients, and revocation.
-
-`ui/index.html` embeds compiled Tailwind utilities and the neutral design tokens documented in `docs/DESIGN_0020.md`. No external JS/CSS is loaded by the management page.
-
-## Tools
-
-- **Screen capture**: `take_screenshot` captures the visible Windows desktop as a PNG MCP image content block (`display: "all"` default, or `"primary"`). Saved only in the local Activity history database; no screenshot file is created. Disable it in **Tools** if not needed.
-- **Files & documents**: Text/binary/URL reading (`read_file`, `read_multiple_files`), writing/editing (`write_file`, `edit_file`), directory listing/metadata/move, DOCX text/XML read/write/edit, Excel cell-range read and XLSX creation, PDF text extraction and Latin text PDF creation/append, and synchronous/background regex search.
-- **Shell & processes**: Single PowerShell execution (`shell`), persistent process stdin/stdout pagination, ConPTY interactive terminals, OS process listing/termination.
-- **Server introspection**: Non-secret config, recent tool activity, and usage statistics.
-
-Device/account/support tools from the commercial Desktop Commander service are intentionally not reproduced. Windows user rights apply; authorized shell commands are equivalent to local execution.
-
-## Development & Verification
-
-Check formatting and compilation locally without disturbing the running release binary:
+稼働中のリリースバイナリに影響を与えずに、フォーマット・コンパイル・テストを確認できます。
 
 ```powershell
 cargo fmt --all -- --check
@@ -83,7 +55,7 @@ cargo check --locked --all-targets
 cargo test --locked
 ```
 
-Run end-to-end verification against the running local server (or `--public` via Funnel):
+稼働中サーバーに対する E2E 検証スクリプトは `tests/` にあります。
 
 ```powershell
 uv run --no-project python tests/verify.py
@@ -92,10 +64,6 @@ uv run --no-project python tests/verify-history.py
 node tests/verify-ui.mjs
 ```
 
-## References
+## ライセンス
 
-- https://modelcontextprotocol.io/specification/2025-11-25/basic/transports
-- https://developers.google.com/connected-apps/mcp/oauth
-- https://developers.google.com/connected-apps/mcp/server-optimization
-- https://github.com/desktop-commander/remote-desktop-commander
-- https://tailscale.com/docs/reference/tailscale-cli/funnel
+[MIT](LICENSE)
