@@ -107,11 +107,13 @@ try:
         assert response.headers["Content-Type"]=="image/png" and response.read()==png
     assert req(path,root=base)[0]==404
     timeline=req("/api/timeline",root=admin)[2]
-    assert len(timeline["lanes"])==3 and timeline["to"]>timeline["from"]
+    assert timeline["events"] and timeline["to"]>timeline["from"]
+    assert any(e["id"]==event["id"] for e in timeline["events"])
+    assert all(a["started"]<=b["started"] for a,b in zip(timeline["events"],timeline["events"][1:]))
     stats=req("/api/analytics?tz=540",root=admin)[2]
     assert stats["tools"]["calls"]>0 and stats["folder_count"]>0 and len(stats["hours"])==24
     assert sum(d["calls"] for d in stats["days"])==stats["tools"]["calls"]
     assert sum(stats["hours"])==stats["tools"]["calls"]
-    print("PASS: persistent image artifact after source deletion, private endpoints, three timeline lanes, consistent analytics")
+    print("PASS: persistent image artifact after source deletion, private endpoints, individual timeline events, consistent analytics")
 finally:
     assert req("/api/clients/"+auth["client_id"]+"/revoke","POST",h={"Origin":admin,"X-Computer-MCP":"1"},root=admin)[0]==200

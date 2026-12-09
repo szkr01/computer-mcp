@@ -14,8 +14,8 @@ The app starts at Windows logon with non-elevated interactive scheduled task "Co
 
 ## Dashboard
 
-- Dashboard: today's tool calls, success rate, distinct recorded folders and execution time; seven-day usage, frequent folders and recent commands.
-- Activity: compact three-lane timeline (tools, processes, setup), fit recorded time, drag-to-zoom, searchable paginated history, readable initialization instructions, syntax-highlighted JSON, tool schema and timing tabs. Image results received after this update are stored in SQLite and can be previewed after the original file is removed. Only server-observable MCP events are displayed; no hidden model thoughts or chat text.
+- Dashboard: tool calls, success rate, distinct recorded folders and execution time for today or the last 7/30 days; hourly/daily chart, result breakdown, tool ranks, frequent folders and recent commands.
+- Activity: individual event timeline with chronological order and elapsed-time views; drag to highlight events and rows without filtering history, searchable paginated history, readable initialization instructions, syntax-highlighted JSON, tool schema and timing tabs. Image results received after this update are stored in SQLite and can be previewed after the original file is removed. Only server-observable MCP events are displayed; no hidden model thoughts or chat text.
 - Calendar: monthly tool-call counts, errors and daily history.
 - Statistics: selectable date ranges, daily/hourly activity, tool rankings, explicit folder path and command rankings. Folder information comes from recorded tool parameters and working directories, not filesystem monitoring.
 - Tools: enable/disable individual actions. Disabled tools are rejected on the server even if the client uses a cached schema.

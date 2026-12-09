@@ -35,6 +35,62 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 .cm-header{min-height:62px;justify-content:center;padding:12px 20px}
 .cm-view[data-active=true]{min-height:0}
 .cm-nav{font-size:13px}
+.cm-dash{width:100%;max-width:1800px;margin:0 auto;padding:26px 30px 34px;font-size:14px;min-width:0}
+.cm-dash-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.cm-dash-head h1{font-size:25px;font-weight:650;letter-spacing:-.5px;margin:0 0 5px}
+.cm-dash-head p,.cm-dash-panel-head p{font-size:13px;color:var(--muted);margin:0}
+.cm-dash-controls{display:flex;align-items:center;gap:10px}
+.cm-dash-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:var(--surface);border-radius:8px;margin-bottom:18px}
+.cm-dash-kpi{padding:18px 22px;min-width:0}
+.cm-dash-kpi+.cm-dash-kpi{border-left:1px solid var(--line)}
+.cm-dash-kpi-label{display:flex;justify-content:space-between;align-items:center;color:var(--secondary);font-size:14px;font-weight:500}
+.cm-dash-kpi-value{font-size:34px;font-weight:650;letter-spacing:-1px;line-height:1.2;margin:10px 0 7px;font-variant-numeric:tabular-nums}
+.cm-dash-kpi-note{font-size:12px;color:var(--muted)}
+.cm-dash-split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr);gap:18px;align-items:start}
+.cm-dash-panel{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cm-dash-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.cm-dash-panel-head h2{font-size:16px;font-weight:650;margin:0 0 4px}
+.cm-dash-link{color:var(--accent);font-size:12px;font-weight:550;white-space:nowrap}
+.cm-dash-link:hover{text-decoration:underline}
+.cm-dash-chart{padding:12px 15px 7px}
+.cm-dash-chart svg{display:block;width:100%;height:206px;overflow:visible}
+.cm-dash-chart text{font-family:inherit;fill:var(--muted);font-size:11px}
+.cm-dash-chart .grid{stroke:var(--line);stroke-width:1}
+.cm-dash-chart .bar{fill:var(--accent);opacity:.85}
+.cm-dash-chart .bar:hover{opacity:1}
+.cm-dash-health{padding:20px;display:flex;align-items:center;gap:24px;min-height:225px}
+.cm-dash-ring{width:132px;height:132px;flex:none;display:grid;place-items:center;border-radius:50%;position:relative}
+.cm-dash-ring:before{content:'';position:absolute;inset:15px;border-radius:50%;background:var(--surface)}
+.cm-dash-ring>div{z-index:1;text-align:center;position:relative}
+.cm-dash-ring strong{display:block;font-size:28px;font-weight:650;color:var(--text);letter-spacing:-.5px}
+.cm-dash-ring small{font-size:11px;color:var(--muted)}
+.cm-dash-health-list{flex:1;min-width:0}
+.cm-dash-health-row{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0;font-size:13px}
+.cm-dash-health-row i{height:8px;width:8px;border-radius:50%}
+.cm-dash-health-row strong{font-weight:600;font-variant-numeric:tabular-nums}
+.cm-dash-content{padding:6px 20px 12px}
+.cm-dash-table{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed;font-size:13px}
+.cm-dash-table th{color:var(--muted);font-size:11px;font-weight:500;padding:10px 0;border-bottom:1px solid var(--line)}
+.cm-dash-table td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}
+.cm-dash-table tr:last-child td{border-bottom:none}
+.cm-dash-table td:last-child,.cm-dash-table th:last-child{text-align:right}
+.cm-dash-table button{text-align:left;width:100%;overflow-wrap:anywhere}
+.cm-dash-table button:hover{color:var(--accent)}
+.cm-dash-tool-label{font-family:Consolas,monospace;font-size:12px}
+.cm-dash-meter{height:7px;background:var(--hover);border-radius:2px;margin:0 16px;overflow:hidden}
+.cm-dash-meter i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.cm-dash-recent{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;width:100%;text-align:left;border-bottom:1px solid var(--line)}
+.cm-dash-recent:last-child{border-bottom:0}
+.cm-dash-recent strong{font-size:13px;font-weight:600}
+.cm-dash-recent time,.cm-dash-row-note{font-size:12px;color:var(--muted)}
+.cm-dash-row-note{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.cm-dash-work{margin-top:18px}
+.cm-dash-work-grid{display:grid;grid-template-columns:1fr 1fr}
+.cm-dash-work-grid>div{min-width:0;padding:15px 20px 10px}
+.cm-dash-work-grid>div+div{border-left:1px solid var(--line)}
+.cm-dash-work-grid h3{font-weight:600;font-size:14px;margin:0 0 7px}
+@media(max-width:1100px){.cm-dash{padding:20px}.cm-dash-split{grid-template-columns:minmax(0,1fr)}.cm-dash-health{min-height:0}.cm-dash-work-grid{grid-template-columns:1fr}.cm-dash-work-grid>div+div{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:720px){.cm-dash-kpis{grid-template-columns:1fr 1fr}.cm-dash-kpi:nth-child(3){border-left:0;border-top:1px solid var(--line)}.cm-dash-kpi:nth-child(4){border-top:1px solid var(--line)}.cm-dash-kpi{padding:12px}.cm-dash-kpi-value{font-size:26px}.cm-dash-head{align-items:flex-start;flex-direction:column}.cm-dash-health{gap:14px}.cm-dash-ring{width:105px;height:105px}}
 .cm-workspace{padding:22px 24px;max-width:1500px;width:100%;margin:0 auto}
 .cm-page-title{font-size:21px;line-height:1.4;font-weight:600;margin:0 0 4px}
 .cm-page-sub{font-size:13px;color:var(--muted);margin:0 0 18px}
@@ -85,19 +141,31 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 .cm-trace-head{display:flex;align-items:center;gap:8px;padding-bottom:8px}
 .cm-trace-title{font-size:13px;font-weight:600}
 .cm-trace-range{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.cm-trace-scale{display:grid;grid-template-columns:94px minmax(0,1fr);gap:8px;padding:4px 0}
-.cm-trace-ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums;overflow:hidden}
-.cm-trace-lane{display:grid;grid-template-columns:94px minmax(0,1fr);gap:8px;align-items:center;margin-top:5px}
-.cm-trace-label{font-size:12px;color:var(--secondary);display:flex;align-items:center;gap:6px}
-.cm-trace-track{height:26px;position:relative;background:var(--hover);border-radius:4px;display:grid;grid-template-columns:repeat(144,minmax(0,1fr));overflow:hidden;user-select:none;cursor:crosshair;touch-action:none}
-.cm-trace-bin{height:100%;position:relative;pointer-events:none}
-.cm-trace-bin[data-on=true]{background:var(--bin-color);opacity:var(--bin-opacity)}
-.cm-trace-bin[data-error=true]{background:var(--error)}
-.cm-trace-lane[data-kind=tool]{--bin-color:var(--warn)}
-.cm-trace-lane[data-kind=process]{--bin-color:var(--success)}
-.cm-trace-lane[data-kind=setup]{--bin-color:var(--done)}
-.cm-trace-label>i{height:10px;width:10px;border-radius:2px;background:var(--bin-color)}
-.cm-trace-brush{position:absolute;top:0;bottom:0;z-index:2;background:rgba(122,170,255,.22);border-left:1.5px solid var(--accent);border-right:1.5px solid var(--accent);pointer-events:none}
+.cm-event-scroll{overflow-x:auto;overflow-y:hidden;position:relative;scrollbar-width:thin}
+.cm-event-svg{display:block;max-width:none;user-select:none;touch-action:pan-y;overflow:visible}
+.cm-event-svg text{font-family:inherit;font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums;pointer-events:none}
+.cm-event-axis{stroke:var(--line);stroke-width:1}
+.cm-event-break{stroke:var(--muted);stroke-width:1.25;fill:none;opacity:.7}
+.cm-event-mark{cursor:pointer;stroke:transparent;stroke-width:1.5}
+.cm-event-mark[data-kind=tool]{fill:var(--warn)}
+.cm-event-mark[data-kind=process]{fill:var(--success)}
+.cm-event-mark[data-kind=setup]{fill:var(--done)}
+.cm-event-mark[data-status=error]{fill:var(--error)}
+.cm-event-mark[data-highlighted=true]{stroke:var(--accent);stroke-width:1.5}
+.cm-trace-row[data-highlighted=true]{background:color-mix(in srgb,var(--accent) 15%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.cm-event-mark[data-selected=true]{stroke:var(--accent);stroke-width:2.5}
+.cm-event-mark:hover{filter:brightness(1.3);stroke:var(--accent)}
+.cm-event-brush{fill:var(--accent);fill-opacity:.17;stroke:var(--accent);stroke-width:1;pointer-events:none}
+.cm-event-legend{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--muted);padding-top:5px}
+.cm-event-legend span{display:inline-flex;gap:5px;align-items:center}
+.cm-event-legend i{width:8px;height:8px;border-radius:1px;display:inline-block}
+.cm-event-mode{display:flex;gap:2px;background:var(--page);border:1px solid var(--line);border-radius:5px;padding:2px}
+.cm-event-mode button{font-size:11px;padding:4px 8px;border-radius:3px;color:var(--muted)}
+.cm-event-mode button[aria-pressed=true]{background:var(--selected);color:var(--text)}
+.cm-path-line{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.cm-path-text{font-family:var(--mono,Consolas,monospace);font-size:13px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;flex:1;min-width:0}
+.cm-path-text span{color:var(--secondary)}
+.cm-path-text strong{font-weight:600;color:var(--text);display:inline-block;max-width:100%;overflow-wrap:anywhere}
 .cm-trace-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(370px,38%);min-height:0;flex:1}
 .cm-trace-layout[data-detail=false]{grid-template-columns:minmax(0,1fr)}
 .cm-trace-layout[data-detail=false] .cm-inspector{display:none}
@@ -149,7 +217,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 @media(hover:hover){.cm-trace-row:not([data-header=true]):hover,.cm-recent-row:hover,.cm-day:not([data-empty=true]):hover{background:var(--hover)}}
 @media(max-width:1150px){.cm-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cm-calendar-grid{grid-template-columns:minmax(0,1fr)}.cm-calendar-detail{max-height:none}}
 @media(max-width:1024px){.cm-trace-layout{grid-template-columns:minmax(0,1fr)}.cm-inspector{position:fixed;right:0;top:62px;bottom:0;width:min(500px,91vw);z-index:3}.cm-trace-row{grid-template-columns:86px 65px minmax(110px,145px) minmax(0,1fr) 64px}}
-@media(max-width:700px){.cm-workspace{padding:15px 12px}.cm-panels{grid-template-columns:minmax(0,1fr)}.cm-day{height:68px;padding:5px}.cm-day-count{font-size:14px}.cm-trace-row{grid-template-columns:78px 62px minmax(0,1fr) 62px;gap:5px;padding:6px 8px}.cm-trace-summary{display:none}.cm-trace-scale,.cm-trace-lane{grid-template-columns:66px minmax(0,1fr)}.cm-trace-ticks span:nth-child(even){display:none}}
+@media(max-width:700px){.cm-workspace{padding:15px 12px}.cm-panels{grid-template-columns:minmax(0,1fr)}.cm-day{height:68px;padding:5px}.cm-day-count{font-size:14px}.cm-trace-row{grid-template-columns:78px 62px minmax(0,1fr) 62px;gap:5px;padding:6px 8px}.cm-trace-summary{display:none}}
 </style></head><body><div class="cm-shell">
 <aside class="cm-sidebar"><div class="cm-brand"><div class="cm-logo">⌘</div><span>Computer MCP</span></div><div class="cm-side-label">Analytics</div>
 <button class="cm-nav" data-nav="dashboard" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Dashboard</span></button>
@@ -163,16 +231,20 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 <button class="cm-nav" data-nav="connection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2 4 5v6c0 6 8 11 8 11s8-5 8-11V5z"/><path d="m8 12 3 3 5-6"/></svg><span>Connection</span></button>
 <div class="cm-spacer"></div><div class="cm-side-footer"><div class="cm-status"><span class="cm-dot" data-state="running" id="side-dot"></span><span id="side-status">Connecting…</span></div><div id="side-version">—</div></div></aside>
 <main class="cm-main"><header class="cm-header"><div class="flex items-center gap-2"><div class="min-w-0"><div class="cm-title" id="heading">Dashboard</div><div class="cm-sub" id="subtitle">Computer activity overview</div></div><div class="cm-spacer"></div><button class="cm-btn cm-small cm-outline" id="theme" title="Toggle theme">◐ Theme</button><div class="cm-status"><span class="cm-dot" id="connection-dot" data-state="running"></span><span id="connection-state">Connecting</span></div></div></header>
-<section class="cm-view" id="view-dashboard" data-active="true"><div class="cm-workspace">
-<div class="flex items-center gap-2"><div><h1 class="cm-page-title">Your computer, at a glance</h1><p class="cm-page-sub" id="dashboard-date"></p></div><div class="cm-spacer"></div><button id="dashboard-trace" class="cm-btn cm-small cm-outline">Open activity →</button></div>
-<div class="cm-metrics" id="dashboard-metrics"></div><div class="cm-panels">
-<div class="cm-box"><div class="cm-panel-header"><h3>Tool calls · last 7 days</h3><div class="cm-spacer"></div><span>Daily</span></div><div id="dashboard-chart"></div></div>
-<div class="cm-box"><div class="cm-panel-header"><h3>Recent commands</h3><div class="cm-spacer"></div><button class="cm-btn cm-small" data-jump="statistics">View all →</button></div><div id="dashboard-commands"></div></div>
-<div class="cm-box"><div class="cm-panel-header"><h3>Most active folders</h3><div class="cm-spacer"></div><button class="cm-btn cm-small" data-jump="statistics">View all →</button></div><div id="dashboard-folders"></div></div>
-<div class="cm-box"><div class="cm-panel-header"><h3>Recent tool activity</h3><div class="cm-spacer"></div><button class="cm-btn cm-small" data-jump="activity">View trace →</button></div><div id="dashboard-recent"></div></div></div></div></section>
+<section class="cm-view" id="view-dashboard" data-active="true"><div class="cm-dash">
+<header class="cm-dash-head"><div><h1>Computer overview</h1><p id="dashboard-date"></p></div><div class="cm-dash-controls"><select id="dashboard-period" class="cm-select"><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><button id="dashboard-trace" class="cm-btn cm-outline">Open activity →</button></div></header>
+<div id="dashboard-metrics" class="cm-dash-kpis"></div>
+<div class="cm-dash-split">
+<section class="cm-dash-panel cm-dash-trend"><div class="cm-dash-panel-head"><div><h2>Tool activity</h2><p id="dash-trend-note">Calls over time</p></div><button class="cm-dash-link" data-jump="calendar">Calendar →</button></div><div id="dashboard-chart" class="cm-dash-chart"></div></section>
+<section class="cm-dash-panel"><div class="cm-dash-panel-head"><div><h2>Execution health</h2><p>Tool results in selected period</p></div><button class="cm-dash-link" data-jump="statistics">Statistics →</button></div><div id="dash-health" class="cm-dash-health"></div></section>
+<section class="cm-dash-panel"><div class="cm-dash-panel-head"><div><h2>Most used tools</h2><p>Calls ranked by operation</p></div><button class="cm-dash-link" data-jump="statistics">All tools →</button></div><div id="dash-tools" class="cm-dash-content"></div></section>
+<section class="cm-dash-panel"><div class="cm-dash-panel-head"><div><h2>Recent activity</h2><p>Latest requests</p></div><button class="cm-dash-link" data-jump="activity">Trace →</button></div><div id="dashboard-recent" class="cm-dash-content"></div></section>
+</div>
+<section class="cm-dash-panel cm-dash-work"><div class="cm-dash-panel-head"><div><h2>Workspace activity</h2><p>Recorded folder paths and shell commands</p></div><button class="cm-dash-link" data-jump="statistics">Full statistics →</button></div><div class="cm-dash-work-grid"><div><h3>Most accessed folders</h3><div id="dashboard-folders"></div></div><div><h3>Recent commands</h3><div id="dashboard-commands"></div></div></div></section>
+</div></section>
 <section class="cm-view" id="view-activity">
-<div class="cm-trace-toolbar"><select id="range" class="cm-select"><option value="fit" selected>Fit recorded activity</option><option value="1">Last minute</option><option value="15">Last 15 minutes</option><option value="60">Last hour</option><option value="1440">Last 24 hours</option><option value="custom">Selected range</option></select><select id="kind" class="cm-select"><option value="">All events</option><option value="tool">Tools</option><option value="process">Processes</option><option value="setup">Setup</option></select><select id="status" class="cm-select"><option value="">All states</option><option value="success">Success</option><option value="running">Running</option><option value="error">Error</option><option value="interrupted">Interrupted</option></select><button class="cm-btn cm-small cm-outline" id="pause">Pause live</button><input id="search" class="cm-input cm-trace-search" placeholder="Search tools, paths, commands…"><span class="cm-label" id="count">—</span></div>
-<div class="cm-trace-timeline"><div class="cm-trace-head"><span class="cm-trace-title">Timeline</span><span class="cm-trace-range" id="timeline-range">—</span><div class="cm-spacer"></div><span class="cm-label">Drag to zoom</span><button class="cm-btn cm-small cm-outline" id="zoom-out" title="Zoom out">−</button><button class="cm-btn cm-small cm-outline" id="zoom-reset">Fit</button></div><div class="cm-trace-scale"><span class="cm-label">Local time</span><div id="ticks" class="cm-trace-ticks"></div></div><div id="timeline-lanes"></div></div>
+<div class="cm-trace-toolbar"><select id="range" class="cm-select"><option value="fit" selected>Fit recorded activity</option><option value="1">Last minute</option><option value="15">Last 15 minutes</option><option value="60">Last hour</option><option value="1440">Last 24 hours</option><option value="custom">Date range</option></select><select id="kind" class="cm-select"><option value="">All events</option><option value="tool">Tools</option><option value="process">Processes</option><option value="setup">Setup</option></select><select id="status" class="cm-select"><option value="">All states</option><option value="success">Success</option><option value="running">Running</option><option value="error">Error</option><option value="interrupted">Interrupted</option></select><button class="cm-btn cm-small cm-outline" id="pause">Pause live</button><input id="search" class="cm-input cm-trace-search" placeholder="Search tools, paths, commands…"><span class="cm-label" id="count">—</span></div>
+<div class="cm-trace-timeline"><div class="cm-trace-head"><span class="cm-trace-title">Activity timeline</span><span class="cm-trace-range" id="timeline-range">—</span><div class="cm-spacer"></div><div class="cm-event-mode"><button id="timeline-order" aria-pressed="true">Order</button><button id="timeline-elapsed" aria-pressed="false">Elapsed</button></div><span id="range-count" class="cm-label" aria-live="polite"></span><button class="cm-btn cm-small cm-outline" id="clear-range" disabled>Clear selection</button></div><div id="timeline-lanes" class="cm-event-scroll"></div><div class="cm-event-legend" id="timeline-legend"></div></div>
 <div class="cm-trace-layout" id="split" data-detail="false"><div class="cm-trace-list"><div class="cm-trace-scroll" id="trace-scroll"><div class="cm-trace-row" data-header="true"><span>Time</span><span>Event</span><span>Operation</span><span class="cm-trace-summary">Request → result</span><span>Duration</span></div><div id="activity-rows"></div></div><div class="cm-trace-footer"><button id="prev-page" class="cm-btn cm-small cm-outline">←</button><button id="next-page" class="cm-btn cm-small cm-outline">→</button><span id="page-label">—</span><div class="cm-spacer"></div><span id="trace-total">—</span></div></div>
 <aside class="cm-inspector"><div class="cm-inspector-head"><div class="min-w-0"><div class="cm-inspector-name" id="detail-name"></div><div class="cm-sub" id="detail-meta"></div></div><div class="cm-spacer"></div><button id="close-detail" class="cm-btn cm-small cm-outline" title="Close details">×</button></div><div class="cm-inspector-tabs"><button data-detailtab="overview" aria-selected="true">Overview</button><button data-detailtab="request">Request</button><button data-detailtab="response">Result</button><button data-detailtab="schema">Schema</button><button data-detailtab="timing">Timing</button></div><div class="cm-inspector-body" id="detail-body"></div></aside></div></section>
 <section class="cm-view" id="view-calendar"><div class="cm-workspace"><h1 class="cm-page-title">Activity calendar</h1><p class="cm-page-sub">Daily tool calls · select a date to inspect activity.</p><div class="cm-calendar-grid"><div class="cm-box"><div class="cm-panel-header"><button id="cal-prev" class="cm-btn cm-small cm-outline">←</button><h3 id="cal-month"></h3><button id="cal-next" class="cm-btn cm-small cm-outline">→</button><div class="cm-spacer"></div><button id="cal-today" class="cm-btn cm-small cm-outline">Today</button></div><div id="cal-grid" class="cm-cal"></div></div><div class="cm-box cm-calendar-detail"><div class="cm-panel-header"><h3 id="cal-selected">Select a day</h3><div class="cm-spacer"></div><button id="cal-open" class="cm-btn cm-small cm-outline">Open trace →</button></div><div id="cal-detail"></div></div></div></div></section>
@@ -222,31 +294,55 @@ $('search').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(resetT
 $('pause').onclick=()=>{live=!live;$('pause').textContent=live?'Pause live':'Resume live';if(live)loadTrace()};
 $('prev-page').onclick=()=>{page=Math.max(0,page-1);loadTrace(false)};
 $('next-page').onclick=()=>{page++;loadTrace(false)};
-$('zoom-reset').onclick=()=>{$('range').value='fit';customRange=null;resetTrace()};
-$('zoom-out').onclick=()=>{if(!timelineData)return;const {from,to}=timelineData,span=to-from;setRange(Math.max(0,from-span/2),to+span/2)};
-function setRange(from,to){customRange=[Math.floor(from),Math.ceil(Math.max(from+1000,to))];$('range').value='custom';resetTrace()}
+let highlightRange=null;
+function isHighlighted(e){return highlightRange!==null&&e.started>=highlightRange[0]&&e.started<=highlightRange[1]}
+function paintRange(){document.querySelectorAll('[data-eventid]').forEach(r=>r.dataset.highlighted=String(isHighlighted({started:Number(r.dataset.started)})));document.querySelectorAll('.cm-event-mark').forEach(r=>r.dataset.highlighted=String(isHighlighted({started:Number(r.dataset.started)})));$('clear-range').disabled=!highlightRange;const count=timelineData?.events.filter(isHighlighted).length||0;$('range-count').textContent=highlightRange?count+' highlighted':''}
+function setHighlight(from,to){highlightRange=[Math.floor(from),Math.ceil(to)];paintRange();if(timelineData)drawTimeline(timelineData)}
+$('clear-range').onclick=()=>{highlightRange=null;paintRange();if(timelineData)drawTimeline(timelineData)};
 function openTrace({from=0,to=0,q='',kind='',id=null}={}){if(from||to){customRange=[from,to];$('range').value='custom'}else{customRange=null;$('range').value='fit'}$('search').value=q;$('kind').value=kind;$('status').value='';page=0;switchView('activity');if(id!==null)selectEvent(id)}
-let timelineDragging=false;
+let timelineDragging=false,timelineMode='order',timelineFirst=true;
+window.addEventListener('resize',()=>{if(active==='activity'&&timelineData)drawTimeline(timelineData)});
+function svgNode(tag,attrs={},value){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(value!==undefined)e.textContent=value;return e}
+function highlightTimeline(){document.querySelectorAll('.cm-event-mark').forEach(e=>e.dataset.selected=String(Number(e.dataset.event)===selected))}
+function jumpEvent(e,index,total){page=Math.floor((total-1-index)/PAGE);selectEvent(e.id);loadTrace(false).then(()=>document.querySelector('[data-eventid="'+e.id+'"]')?.scrollIntoView({block:'nearest'}))}
+function setTimelineMode(mode){timelineMode=mode;$('timeline-order').setAttribute('aria-pressed',String(mode==='order'));$('timeline-elapsed').setAttribute('aria-pressed',String(mode==='elapsed'));timelineFirst=true;if(timelineData)drawTimeline(timelineData)}
+$('timeline-order').onclick=()=>setTimelineMode('order');$('timeline-elapsed').onclick=()=>setTimelineMode('elapsed');
 function drawTimeline(t){
- if(timelineDragging)return;
- timelineData=t;const {from,to,bins}=t,span=to-from;
- $('timeline-range').textContent=fmtFull(from)+' — '+fmtFull(to)+' · '+fmtDuration(span);
- const ticks=$('ticks');ticks.replaceChildren();
- for(let i=0;i<=5;i++){const n=from+span*i/5;const label=span>DAY?fmtDate(n):new Date(n).toLocaleTimeString('ja-JP',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});ticks.append(node('span','',label))}
- const container=$('timeline-lanes');container.replaceChildren();
- const visible=t.lanes.filter(l=>l.counts.some(n=>n>0));
- if(!visible.length){container.append(node('div','cm-note','No matching events'));return}
- for(const lane of visible){
-  const row=node('div','cm-trace-lane');row.dataset.kind=lane.kind;const caption=node('div','cm-trace-label');caption.append(node('i'),node('span','',lane.label));const track=node('div','cm-trace-track');
-  const max=Math.max(...lane.counts,1);for(let i=0;i<bins;i++){const n=lane.counts[i];const b=node('div','cm-trace-bin');b.dataset.on=String(n>0);b.dataset.error=String(lane.errors[i]>0);b.style.setProperty('--bin-opacity',String(n?(.44+.56*Math.sqrt(n/max)):0));track.append(b)}
-  let start=null,brush=null;const position=e=>Math.max(0,Math.min(1,(e.clientX-track.getBoundingClientRect().left)/track.getBoundingClientRect().width));track.onpointerdown=e=>{if(e.button!==0)return;timelineDragging=true;start=position(e);track.setPointerCapture(e.pointerId);brush=node('div','cm-trace-brush');track.append(brush);brush.style.left=start*100+'%';brush.style.width='0%'};track.onpointermove=e=>{const p=position(e);const i=Math.min(bins-1,Math.floor(p*bins));track.title=fmtFull(from+span*i/bins)+' · '+lane.counts[i]+' overlapping events';if(start!==null&&brush){brush.style.left=Math.min(start,p)*100+'%';brush.style.width=Math.abs(p-start)*100+'%'}};track.onpointerup=e=>{if(start===null)return;const p=position(e),lo=Math.min(start,p),hi=Math.max(start,p);let a=from+span*lo,z=from+span*hi;if(hi-lo<.008){const i=Math.min(bins-1,Math.floor(p*bins));a=from+span*i/bins;z=from+span*(i+1)/bins}timelineDragging=false;start=null;brush?.remove();setRange(a,z)};track.onpointercancel=()=>{timelineDragging=false;start=null;brush?.remove()};
-  row.append(caption,track);container.append(row)
+ if(timelineDragging)return;timelineData=t;
+ const wrap=$('timeline-lanes'),legend=$('timeline-legend'),previous=wrap.scrollLeft,atEnd=previous+wrap.clientWidth>=wrap.scrollWidth-8,events=t.events,ordered=timelineMode==='order',hasProcess=events.some(e=>e.kind==='process');
+ wrap.replaceChildren();legend.replaceChildren();
+ $('timeline-range').textContent=events.length.toLocaleString()+(t.total>events.length?' of '+t.total.toLocaleString():'')+' events · '+(ordered?'event order · // marks gaps ≥10 s':fmtDuration(t.to-t.from)+' elapsed');
+ if(!events.length){wrap.append(node('div','cm-note','No matching events'));paintRange();return}
+ const breaks=events.map((e,i)=>i>0&&e.started-events[i-1].started>=10000),gap=15,gapTotal=ordered?breaks.filter(Boolean).length*gap:0;
+ const width=Math.max(wrap.clientWidth-1,ordered?events.length*8+gapTotal+24:0,320),height=ordered?66:hasProcess?86:66,pad=12,span=Math.max(1,t.to-t.from),inner=width-pad*2,step=(inner-gapTotal)/events.length;
+ let cursor=pad;const positions=events.map((e,i)=>{if(ordered&&breaks[i])cursor+=gap;const x=cursor;cursor+=step;return x});
+ const svg=svgNode('svg',{class:'cm-event-svg',width,height,viewBox:'0 0 '+width+' '+height,role:'img','aria-label':ordered?'Individual events in chronological order':'Individual event durations on an elapsed-time axis'});
+ const xAt=n=>pad+inner*Math.max(0,Math.min(1,(n-t.from)/span));
+ const xFor=(e,i)=>ordered?positions[i]:xAt(e.started);
+ const axisY=24;svg.append(svgNode('line',{x1:pad,x2:width-pad,y1:axisY,y2:axisY,class:'cm-event-axis'}));
+ const ticks=ordered?Math.min(events.length-1,Math.max(2,Math.min(12,Math.floor(width/165)))):Math.max(2,Math.min(12,Math.floor(width/165)));
+ for(let k=0;k<=ticks;k++){const i=Math.min(events.length-1,Math.round(k*(events.length-1)/Math.max(1,ticks))),x=ordered?positions[i]:xAt(t.from+span*k/ticks),time=ordered?events[i].started:t.from+span*k/ticks;const label=span>86400000?fmtDate(time):new Date(time).toLocaleTimeString('ja-JP',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});svg.append(svgNode('line',{x1:x,x2:x,y1:axisY-4,y2:axisY+4,class:'cm-event-axis'}),svgNode('text',{x:k===ticks?width-pad:x,y:16,'text-anchor':k===0?'start':k===ticks?'end':'middle'},label))}
+ const kinds=new Set();
+ if(ordered){for(let i=1;i<events.length;i++){if(!breaks[i])continue;const x=positions[i]-gap/2;const mark=svgNode('g');mark.append(svgNode('path',{d:'M '+(x-5)+' 48 l 5 -16 m 1 16 l 5 -16',class:'cm-event-break'}),svgNode('title',{},'Time between event starts: '+fmtDuration(events[i].started-events[i-1].started)));svg.append(mark)}}
+ for(let i=0;i<events.length;i++){const e=events[i],kind=e.kind==='tool'?'tool':e.kind==='process'?'process':'setup';kinds.add(kind);
+  const x=xFor(e,i),actual=ordered?Math.max(3,step-2):Math.max(2,xAt(e.ended??Date.now())-x),w=ordered?actual:Math.min(actual,Math.max(2,width-pad-x)),y=ordered?32:kind==='process'?52:30,h=kind==='setup'?7:18;
+  const rect=svgNode('rect',{x:x+(ordered?1:0),y:kind==='setup'?y+5:y,width:w,height:h,rx:kind==='setup'?2:1,class:'cm-event-mark','data-kind':kind,'data-status':e.status,'data-event':e.id,'data-started':e.started,'data-highlighted':String(isHighlighted(e)),'data-index':i,'data-selected':String(e.id===selected),tabindex:0});
+  rect.append(svgNode('title',{},e.name+' · '+fmtFull(e.started)+' · '+duration(e)+' · '+e.status));rect.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();jumpEvent(e,i,events.length)}};svg.append(rect)
  }
+ for(const [kind,label,color] of [['tool','Tool calls','var(--warn)'],['process','Processes','var(--success)'],['setup','Setup','var(--done)']]){if(!kinds.has(kind))continue;const s=node('span'),dot=node('i');dot.style.background=color;s.append(dot,document.createTextNode(label));legend.append(s)}
+ if(events.some(e=>e.status==='error')){const s=node('span'),dot=node('i');dot.style.background='var(--error)';s.append(dot,document.createTextNode('Error'));legend.append(s)}
+ legend.append(node('span','cm-note','Click event · drag to highlight · list stays unchanged'));
+ let start=null,brush=null,downIndex=null;const pos=e=>Math.max(pad,Math.min(width-pad,e.clientX-svg.getBoundingClientRect().left));
+ svg.onpointerdown=e=>{if(e.button!==0)return;start=pos(e);downIndex=e.target.dataset.index==null?null:Number(e.target.dataset.index);timelineDragging=true;svg.setPointerCapture(e.pointerId)};
+ svg.onpointermove=e=>{if(start===null)return;const x=pos(e);if(Math.abs(x-start)<4&&!brush)return;if(!brush){brush=svgNode('rect',{y:axisY+4,height:height-axisY-6,class:'cm-event-brush'});svg.append(brush)}brush.setAttribute('x',Math.min(start,x));brush.setAttribute('width',Math.abs(x-start))};
+ svg.onpointerup=e=>{if(start===null)return;const x=pos(e),lo=Math.min(start,x),hi=Math.max(start,x);timelineDragging=false;start=null;brush?.remove();brush=null;if(hi-lo<4){if(downIndex!==null)jumpEvent(events[downIndex],downIndex,events.length);return}if(ordered){const indexAt=x=>Math.max(0,positions.findLastIndex(p=>p<=x));const a=indexAt(lo),b=indexAt(hi);setHighlight(events[a].started,events[b].started)}else setHighlight(t.from+(lo-pad)/inner*span,t.from+(hi-pad)/inner*span)};
+ svg.onpointercancel=()=>{timelineDragging=false;start=null;brush?.remove();brush=null};if(highlightRange){const indices=events.map((e,i)=>isHighlighted(e)?i:-1).filter(i=>i>=0);if(indices.length){const a=indices[0],b=indices[indices.length-1],lo=ordered?positions[a]:xAt(highlightRange[0]),hi=ordered?positions[b]+step:xAt(highlightRange[1]);svg.insertBefore(svgNode('rect',{x:lo,y:axisY+4,width:Math.max(4,hi-lo),height:height-axisY-6,class:'cm-event-brush'}),svg.children[1])}}wrap.append(svg);paintRange();
+ wrap.scrollLeft=ordered&&(timelineFirst||atEnd)?wrap.scrollWidth:previous;timelineFirst=false
 }
 function renderTrace(data){
  const list=$('activity-rows');list.replaceChildren();$('count').textContent=data.total+' events';$('trace-total').textContent=data.total+' matching events';$('page-label').textContent=data.total?((page*PAGE+1)+'–'+Math.min(data.total,(page+1)*PAGE)):'0';$('prev-page').disabled=page===0;$('next-page').disabled=(page+1)*PAGE>=data.total;
  if(!data.events.length){list.append(empty());return}
- for(const e of data.events){const r=node('button','cm-trace-row');r.dataset.selected=String(selected===e.id);r.dataset.eventid=e.id;r.append(node('span','cm-mono cm-row-value',fmtTime(e.started)),tag(e),node('span','cm-trace-operation',e.name));const summary=node('span','cm-trace-summary');summary.append(node('span','',e.request||'—'));if(e.result){summary.append(node('span','cm-trace-arrow','→'),node('span','',e.result))}r.append(summary);const st=node('span','cm-status');st.append(dot(e.status),node('span','cm-row-value',duration(e)));r.append(st);r.onclick=()=>selectEvent(e.id);list.append(r)}
+ for(const e of data.events){const r=node('button','cm-trace-row');r.dataset.selected=String(selected===e.id);r.dataset.eventid=e.id;r.dataset.started=e.started;r.dataset.highlighted=String(isHighlighted(e));r.append(node('span','cm-mono cm-row-value',fmtTime(e.started)),tag(e),node('span','cm-trace-operation',e.name));const summary=node('span','cm-trace-summary');summary.append(node('span','',e.request||'—'));if(e.result){summary.append(node('span','cm-trace-arrow','→'),node('span','',e.result))}r.append(summary);const st=node('span','cm-status');st.append(dot(e.status),node('span','cm-row-value',duration(e)));r.append(st);r.onclick=()=>selectEvent(e.id);list.append(r)}
 }
 async function loadTrace(withTimeline=true){
  const seq=++traceSeq,p=traceParams();try{
@@ -255,7 +351,7 @@ async function loadTrace(withTimeline=true){
   if(selected&&detail?.status==='running'){const latest=await api('history/'+selected);if(selected===latest.id){detail=latest;renderDetail()}}
  }catch(e){if(seq===traceSeq)showToast(e.message)}
 }
-$('close-detail').onclick=()=>{selected=null;detail=null;detailSeq++;$('split').dataset.detail='false';document.querySelectorAll('[data-eventid]').forEach(e=>e.dataset.selected='false')};
+$('close-detail').onclick=()=>{selected=null;detail=null;detailSeq++;highlightTimeline();$('split').dataset.detail='false';document.querySelectorAll('[data-eventid]').forEach(e=>e.dataset.selected='false')};
 document.querySelectorAll('[data-detailtab]').forEach(e=>e.onclick=()=>{detailTab=e.dataset.detailtab;renderDetail()});
 function section(body,title){body.append(node('div','cm-inspector-heading',title))}
 function field(body,key,val){const r=node('div','cm-field');r.append(node('span','',key),node('span','',val==null?'—':String(val)));body.append(r)}
@@ -267,7 +363,7 @@ function jsonBlock(body,value){
 }
 function showImage(src){$('lightbox-image').src=src;$('lightbox').hidden=false}
 $('close-image').onclick=()=>{$('lightbox').hidden=true;$('lightbox-image').removeAttribute('src')};$('lightbox').onclick=e=>{if(e.target===$('lightbox'))$('close-image').click()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lightbox').hidden)$('close-image').click()});
-function artifacts(body,d){if(!d.artifacts?.length)return;section(body,'Image previews');for(const a of d.artifacts){const src='/api/artifacts/'+d.id+'/'+a.index;const img=node('img','cm-image');img.src=src;img.alt='Image from '+d.name;img.loading='lazy';img.onclick=()=>showImage(src);const row=node('div','cm-image-link');row.append(node('span','',a.mime+' · '+Math.round(a.bytes/1024)+' KiB'));const link=node('a','cm-link','Open original');link.href=src;link.target='_blank';link.rel='noopener';row.append(link);body.append(img,row)}}
+function artifacts(body,d){if(!d.artifacts?.length)return;section(body,'Image previews');for(const a of d.artifacts){const src='/api/artifacts/'+d.id+'/'+a.index;const img=node('img','cm-image');img.src=src;img.alt='Image from '+d.name;img.loading='lazy';img.onclick=()=>showImage(src);const row=node('div','cm-image-link');row.append(node('span','',a.mime+' · '+(a.bytes<1024?a.bytes+' B':Math.round(a.bytes/1024)+' KiB')));const link=node('a','cm-link','Open original');link.href=src;link.target='_blank';link.rel='noopener';row.append(link);body.append(img,row)}}
 function readableResult(body,d){const out=d.output;if(out==null){body.append(empty('No result yet'));return}if(typeof out==='string'){body.append(node('pre','cm-command',out));return}if(typeof out.content==='string'){body.append(node('pre','cm-command',out.content));if(out.path)field(body,'Path',out.path);return}if(typeof out.output==='string'){body.append(node('pre','cm-command',out.output||'(No output)'));if(out.status)field(body,'Process status',JSON.stringify(out.status));return}jsonBlock(body,out)}
 function renderDetail(){
  if(!detail)return;const d=detail,body=$('detail-body');body.replaceChildren();$('detail-name').textContent=d.name;$('detail-meta').textContent=fmtFull(d.started)+' · '+d.status+' · '+duration(d);
@@ -283,18 +379,30 @@ function renderDetail(){
   section(body,'Client capabilities');jsonBlock(body,d.input?.capabilities??{});return
  }
  if(d.input?.command){section(body,'Command');body.append(node('pre','cm-command',d.input.command));if(d.input.cwd)field(body,'Working directory',d.input.cwd)}
- else if(d.input?.path){section(body,'Path');body.append(node('div','cm-readable',d.input.path))}
+ else if(typeof d.input?.path==='string'){section(body,'Path');const line=node('div','cm-path-line'),path=node('div','cm-path-text'),p=d.input.path,split=Math.max(p.lastIndexOf('\\'),p.lastIndexOf('/'))+1;const folder=node('span');for(const part of p.slice(0,split).match(/[^\\/]*[\\/]|[^\\/]+/g)||[]){folder.append(document.createTextNode(part),document.createElement('wbr'))}path.append(folder,node('strong','',p.slice(split)));const button=node('button','cm-btn cm-small cm-outline','Copy');button.onclick=()=>copy(p);line.append(path,button);body.append(line)}
  else if(d.input&&Object.keys(d.input).length){section(body,'Request');jsonBlock(body,d.input)}
  artifacts(body,d);section(body,'Result');readableResult(body,d)
 }
-async function selectEvent(id){selected=id;detailTab='overview';detail=null;const seq=++detailSeq;$('split').dataset.detail='true';$('detail-name').textContent='Loading…';$('detail-body').replaceChildren();document.querySelectorAll('[data-eventid]').forEach(e=>e.dataset.selected=String(Number(e.dataset.eventid)===id));try{const data=await api('history/'+id);if(seq!==detailSeq)return;detail=data;renderDetail()}catch(e){showToast(e.message)}}
+async function selectEvent(id){selected=id;highlightTimeline();detailTab='overview';detail=null;const seq=++detailSeq;$('split').dataset.detail='true';$('detail-name').textContent='Loading…';$('detail-body').replaceChildren();document.querySelectorAll('[data-eventid]').forEach(e=>e.dataset.selected=String(Number(e.dataset.eventid)===id));try{const data=await api('history/'+id);if(seq!==detailSeq)return;detail=data;renderDetail()}catch(e){showToast(e.message)}}
 function metric(container,label,value,note){const b=node('div','cm-metric');b.append(node('span','',label),node('strong','',value),node('span','',note));container.append(b)}
 function metrics(id,stats,label){const e=$(id);e.replaceChildren();const t=stats.tools;metric(e,'Tool calls',t.calls.toLocaleString(),label);metric(e,'Success rate',t.completed?(t.success/t.completed*100).toFixed(1)+'%':'—',t.errors+' errors');metric(e,'Active folders',stats.folder_count.toLocaleString(), 'Distinct recorded paths');metric(e,'Execution time',fmtDuration(t.duration_ms),'Sum of completed tool durations')}
 function chart(container,items){const e=$(container);e.replaceChildren();if(!items.length){e.append(empty());return}const max=Math.max(1,...items.map(x=>x.value));const c=node('div','cm-chart');for(const x of items){const b=node('div','cm-chart-col'),box=node('div','cm-chart-body'),bar=node('div','cm-chart-bar');bar.style.height=(x.value?Math.max(2,x.value/max*100):0)+'%';bar.title=x.label+': '+x.value+' calls';if(x.value===0)bar.style.opacity='0';box.append(bar);b.append(box,node('span','cm-chart-label',x.label));c.append(b)}e.append(c)}
 function daySeries(days,first,last){const map=new Map(days.map(x=>[x.day,x.calls]));const n=Math.max(1,last-first+1),step=Math.max(1,Math.ceil(n/30));const out=[];for(let i=first;i<=last;i+=step){let sum=0;for(let j=i;j<Math.min(last+1,i+step);j++)sum+=map.get(j)||0;out.push({label:dayLabel(i),value:sum})}return out}
 function ranks(id,items,maxCount=12,type='tool'){const v=$(id);v.replaceChildren();if(!items.length){v.append(empty());return}const max=Math.max(1,...items.map(x=>x.calls));for(const x of items.slice(0,maxCount)){const row=node('div','cm-rank-row'),left=node('button','cm-rank-button');const name=node('div','cm-rank-name'+(type==='folder'?' cm-mono':''),x.name);name.title=x.name;left.append(name);const meta=node('div','cm-rank-meta',type==='folder'?('Last used '+fmtDate(x.last)):(x.errors+' errors · '+fmtDuration(x.duration_ms)));left.append(meta);const h=node('div','cm-hbar'),bar=node('i');bar.style.width=x.calls/max*100+'%';h.append(bar);left.append(h);left.onclick=()=>openTrace({q:x.name,kind:'tool'});row.append(left,node('div','cm-rank-count',String(x.calls)));v.append(row)}}
 function recent(id,items,command=false){const v=$(id);v.replaceChildren();if(!items.length){v.append(empty());return}for(const e of items){const row=node('button','cm-recent-row');row.append(node('div','cm-mono',fmtTime(e.started).slice(0,8)));const right=node('div','min-w-0');right.append(node('div','cm-recent-title',command?e.command:e.name),node('div','cm-recent-desc',command?(e.cwd||'Default workspace'):(e.request||e.result||e.status)));row.append(right);row.onclick=()=>openTrace({id:e.id});v.append(row)}}
-async function loadDashboard(){try{const today=localDay(),start=today.getTime(),week=new Date(today);week.setDate(week.getDate()-6);$('dashboard-date').textContent=today.toLocaleDateString('ja-JP',{weekday:'long',year:'numeric',month:'long',day:'numeric'});const [now,seven,history]=await Promise.all([api(query('analytics',{from:start,tz:tz()})),api(query('analytics',{from:week.getTime(),tz:tz()})),api(query('history',{kind:'tool',limit:8}))]);metrics('dashboard-metrics',now,'Today');chart('dashboard-chart',daySeries(seven.days,dayKey(week),dayKey(today)));ranks('dashboard-folders',seven.folders,6,'folder');recent('dashboard-commands',seven.recent_commands.slice(0,6),true);recent('dashboard-recent',history.events.slice(0,7))}catch(e){showToast(e.message)}}
+let dashSeq=0;
+$('dashboard-period').onchange=loadDashboard;
+function dashKpis(s,label){const e=$('dashboard-metrics'),t=s.tools;e.replaceChildren();for(const [name,value,note,color] of [['Tool calls',t.calls.toLocaleString(),label,'var(--accent)'],['Success rate',t.completed?(100*t.success/t.completed).toFixed(1)+'%':'—',t.errors+' errors · '+(t.calls-t.completed)+' running','var(--success)'],['Active folders',s.folder_count.toLocaleString(),'Distinct recorded paths','var(--text)'],['Execution time',fmtDuration(t.duration_ms),'Total completed tool time','var(--text)']]){const card=node('div','cm-dash-kpi cm-metric-kpi'),v=node('div','cm-dash-kpi-value',value);v.style.color=color;card.append(node('div','cm-dash-kpi-label',name),v,node('div','cm-dash-kpi-note',note));e.append(card)}}
+function dashChart(items){const e=$('dashboard-chart');e.replaceChildren();const W=680,H=206,left=46,right=12,top=13,bottom=33,w=W-left-right,h=H-top-bottom,peak=Math.max(1,...items.map(x=>x.value)),pow=10**Math.floor(Math.log10(peak/4)),interval=Math.max(1,Math.ceil(peak/4/pow)*pow),max=interval*4;const svg=svgNode('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Tool calls by time'});
+ for(let i=0;i<=4;i++){const y=top+h-h*i/4;svg.append(svgNode('line',{x1:left,x2:W-right,y1:y,y2:y,class:'grid'}),svgNode('text',{x:left-9,y:y+4,'text-anchor':'end'},Math.round(max*i/4).toLocaleString()))}
+ const slot=w/items.length;items.forEach((v,i)=>{const x=left+slot*(i+.5),barH=h*v.value/max;if(v.value){const bar=svgNode('rect',{x:x-slot*.33,y:top+h-barH,width:slot*.66,height:Math.max(1,barH),rx:2,class:'bar'});bar.append(svgNode('title',{},v.full+' · '+v.value+' calls'));svg.append(bar)}if(v.label)svg.append(svgNode('text',{x,y:H-10,'text-anchor':'middle'},v.label))});e.append(svg)}
+function dashHealth(t){const e=$('dash-health');e.replaceChildren();const values=[['Success',t.success,'var(--success)'],['Errors',t.errors,'var(--error)'],['Running',Math.max(0,t.calls-t.completed),'var(--accent)'],['Other',Math.max(0,t.completed-t.success-t.errors),'var(--muted)']];let angle=0;const stops=[];for(const [,n,c]of values){if(!n)continue;const start=angle;angle+=n/Math.max(1,t.calls)*360;stops.push(c+' '+start+'deg '+angle+'deg')}const ring=node('div','cm-dash-ring');ring.style.background=stops.length?'conic-gradient('+stops.join(',')+')':'var(--hover)';const center=node('div');center.append(node('strong','',t.completed?Math.round(t.success/t.completed*100)+'%':'—'),node('small','','success rate'));ring.append(center);const list=node('div','cm-dash-health-list');for(const [name,n,c]of values){const r=node('div','cm-dash-health-row'),d=node('i');d.style.background=c;r.append(d,node('span','',name),node('strong','',n.toLocaleString()));list.append(r)}e.append(ring,list)}
+function dashTable(id,headers,widths){const e=$(id);e.replaceChildren();const table=node('table','cm-dash-table'),thead=node('thead'),tr=node('tr');headers.forEach((h,i)=>{const th=node('th','',h);th.style.width=widths[i];tr.append(th)});thead.append(tr);const tbody=node('tbody');table.append(thead,tbody);e.append(table);return tbody}
+function dashTools(items){const e=$('dash-tools');if(!items.length){e.replaceChildren(empty());return}const body=dashTable('dash-tools',['Operation','Relative usage','Calls'],['42%','43%','15%']),max=Math.max(1,...items.map(x=>x.calls));for(const x of items.slice(0,6)){const r=node('tr'),name=node('td'),btn=node('button','cm-dash-tool-label',x.name);btn.onclick=()=>openTrace({q:x.name,kind:'tool'});name.append(btn);const barCell=node('td'),bar=node('div','cm-dash-meter'),fill=node('i');fill.style.width=x.calls/max*100+'%';bar.append(fill);barCell.append(bar);r.append(name,barCell,node('td','',x.calls.toLocaleString()));body.append(r)}}
+function dashRecent(items){const e=$('dashboard-recent');e.replaceChildren();if(!items.length){e.append(empty());return}for(const x of items.slice(0,5)){const row=node('button','cm-dash-recent'),c=node('div','min-w-0');c.append(node('strong','',x.name),node('span','cm-dash-row-note',x.request||x.status));row.append(dot(x.status),c,node('time','',fmtTime(x.started).slice(0,8)));row.onclick=()=>openTrace({id:x.id});e.append(row)}}
+function dashFolders(items){const e=$('dashboard-folders');if(!items.length){e.replaceChildren(empty());return}const body=dashTable('dashboard-folders',['Folder path','Calls'],['86%','14%']);for(const x of items.slice(0,6)){const r=node('tr'),cell=node('td'),btn=node('button','cm-dash-tool-label',x.name);btn.title=x.name;btn.onclick=()=>openTrace({q:x.name,kind:'tool'});cell.append(btn);r.append(cell,node('td','',x.calls.toLocaleString()));body.append(r)}}
+function dashCommands(items){const e=$('dashboard-commands');if(!items.length){e.replaceChildren(empty());return}const body=dashTable('dashboard-commands',['Command','Time'],['81%','19%']);for(const x of items.slice(0,6)){const r=node('tr'),cell=node('td'),btn=node('button','cm-dash-tool-label');btn.append(node('span','',x.command),node('span','cm-dash-row-note',x.cwd||'Default directory'));btn.onclick=()=>openTrace({id:x.id});cell.append(btn);r.append(cell,node('td','',fmtTime(x.started).slice(0,8)));body.append(r)}}
+async function loadDashboard(){const seq=++dashSeq,days=Number($('dashboard-period').value),today=localDay(),first=new Date(today);first.setDate(first.getDate()-(days-1));const label=days===1?'Today':'Last '+days+' days';$('dashboard-date').textContent=today.toLocaleDateString('ja-JP',{weekday:'long',year:'numeric',month:'long',day:'numeric'});try{const [data,history]=await Promise.all([api(query('analytics',{from:first.getTime(),tz:tz()})),api(query('history',{from:first.getTime(),kind:'tool',limit:6}))]);if(seq!==dashSeq)return;dashKpis(data,label);const map=new Map(data.days.map(x=>[x.day,x.calls]));let items;if(days===1){items=data.hours.map((v,i)=>({value:v,label:i%3===0?String(i).padStart(2,'0')+':00':'',full:String(i).padStart(2,'0')+':00'}));$('dash-trend-note').textContent='Today · calls by local hour'}else{items=Array.from({length:days},(_,i)=>{const key=dayKey(first)+i;return {value:map.get(key)||0,label:days===7||i%5===0||i===days-1?dayLabel(key):'',full:dayLabel(key)}});$('dash-trend-note').textContent=label+' · daily calls'}dashChart(items);dashHealth(data.tools);dashTools(data.operations);dashRecent(history.events);dashFolders(data.folders);dashCommands(data.recent_commands)}catch(e){if(seq===dashSeq)showToast(e.message)}}
 let month=localDay();month.setDate(1);let calSelected=localDay(),calendarData=null;
 $('cal-prev').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);loadCalendar()};$('cal-next').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);loadCalendar()};$('cal-today').onclick=()=>{calSelected=localDay();month=new Date(calSelected.getFullYear(),calSelected.getMonth(),1);loadCalendar()};$('cal-open').onclick=()=>{const end=new Date(calSelected);end.setDate(end.getDate()+1);openTrace({from:calSelected.getTime(),to:end.getTime()})};
 async function loadCalendar(){const seq=++calSeq;const start=new Date(month),end=new Date(month.getFullYear(),month.getMonth()+1,1);try{const data=await api(query('analytics',{from:start.getTime(),to:end.getTime(),tz:tz()}));if(seq!==calSeq)return;calendarData=data;renderCalendar();loadCalendarDay()}catch(e){showToast(e.message)}}

@@ -203,7 +203,7 @@ async fn artifact(State(a): State<Shared>, AxPath((id, index)): AxPath<(i64, i64
         Err(e) => error(e),
     }
 }
-const BINS: usize = 144;
+const TIMELINE_LIMIT: i64 = 2000;
 async fn timeline(State(a): State<Shared>, Query(f): Query<Filter>) -> Response {
     let db = a.db.lock().unwrap();
     let work = || -> Result<Value> {
@@ -212,46 +212,18 @@ async fn timeline(State(a): State<Shared>, Query(f): Query<Filter>) -> Response 
         let from = if f.from > 0 {
             f.from
         } else {
-            first.unwrap_or(now - 60_000)
+            first.unwrap_or(now - 1)
         };
         let to = (if f.to > 0 {
             f.to
         } else {
-            last.unwrap_or(now).max(from + 1000)
+            last.unwrap_or(now).max(from + 1)
         })
-        .max(from + 1000);
-        let mut lanes = vec![vec![0i64; BINS]; 3];
-        let mut failures = vec![vec![0i64; BINS]; 3];
-        let mut q = db.prepare(&format!(
-            "SELECT kind,started,ended,status FROM events WHERE {WHERE}"
-        ))?;
-        let mut rows = q.query(rusqlite::params_from_iter(f.params()))?;
-        while let Some(r) = rows.next()? {
-            let kind: String = r.get(0)?;
-            let start: i64 = r.get(1)?;
-            let end = r.get::<_, Option<i64>>(2)?.unwrap_or(now);
-            let status: String = r.get(3)?;
-            let lane = match kind.as_str() {
-                "tool" => 0,
-                "process" => 1,
-                _ => 2,
-            };
-            let bin = |v: i64| {
-                (((v - from).max(0) as f64 / (to - from) as f64 * BINS as f64).floor() as usize)
-                    .min(BINS - 1)
-            };
-            let lo = bin(start);
-            let hi = bin(end.max(start));
-            for i in lo..=hi {
-                lanes[lane][i] += 1;
-                if status == "error" {
-                    failures[lane][i] += 1
-                }
-            }
-        }
-        Ok(
-            json!({"from":from,"to":to,"total":count,"bins":BINS,"lanes":[{"kind":"tool","label":"Tools","counts":lanes[0],"errors":failures[0]},{"kind":"process","label":"Processes","counts":lanes[1],"errors":failures[1]},{"kind":"setup","label":"Setup","counts":lanes[2],"errors":failures[2]}]}),
-        )
+        .max(from + 1);
+        let mut q=db.prepare(&format!("SELECT id,kind,name,started,ended,status FROM events WHERE {WHERE} ORDER BY started DESC,id DESC LIMIT {TIMELINE_LIMIT}"))?;
+        let mut events=q.query_map(rusqlite::params_from_iter(f.params()),|r|Ok(json!({"id":r.get::<_,i64>(0)?,"kind":r.get::<_,String>(1)?,"name":r.get::<_,String>(2)?,"started":r.get::<_,i64>(3)?,"ended":r.get::<_,Option<i64>>(4)?,"status":r.get::<_,String>(5)?})))?.collect::<std::result::Result<Vec<_>,_>>()?;
+        events.reverse();
+        Ok(json!({"from":from,"to":to,"total":count,"events":events}))
     };
     match work() {
         Ok(v) => Json(v).into_response(),
