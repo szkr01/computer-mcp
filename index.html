@@ -145,28 +145,37 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 .cm-trace-head{display:flex;align-items:center;gap:8px;padding-bottom:8px}
 .cm-trace-title{font-size:13px;font-weight:600}
 .cm-trace-range{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.cm-event-scroll{overflow-x:auto;overflow-y:hidden;position:relative;scrollbar-width:thin}
-.cm-event-svg{display:block;max-width:none;user-select:none;touch-action:pan-y;overflow:visible}
+.cm-event-scroll{overflow:hidden;position:relative;width:100%;min-width:0}
+.cm-event-svg{display:block;width:100%;max-width:100%;user-select:none;touch-action:pan-y;overflow:hidden;cursor:crosshair}
 .cm-event-svg text{font-family:inherit;font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums;pointer-events:none}
 .cm-event-axis{stroke:var(--line);stroke-width:1}
-.cm-event-break{stroke:var(--muted);stroke-width:1.25;fill:none;opacity:.7}
 .cm-event-mark{cursor:pointer;stroke:transparent;stroke-width:1.5}
 .cm-event-mark[data-kind=tool]{fill:var(--warn)}
 .cm-event-mark[data-kind=process]{fill:var(--success)}
 .cm-event-mark[data-kind=setup]{fill:var(--done)}
 .cm-event-mark[data-status=error]{fill:var(--error)}
-.cm-event-mark[data-highlighted=true]{stroke:var(--accent);stroke-width:1.5}
-.cm-trace-row[data-highlighted=true]{background:color-mix(in srgb,var(--accent) 15%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.cm-event-mark[data-dimmed=true]{opacity:.24}
+.cm-trace-row[data-dimmed=true]{opacity:.28}
+.cm-trace-row[data-dimmed=true]:hover{opacity:.48}
 .cm-event-mark[data-selected=true]{stroke:var(--accent);stroke-width:2.5}
 .cm-event-mark:hover{filter:brightness(1.3);stroke:var(--accent)}
-.cm-event-brush{fill:var(--accent);fill-opacity:.17;stroke:var(--accent);stroke-width:1;pointer-events:none}
+.cm-event-brush{fill:var(--accent);fill-opacity:.12;pointer-events:none}
+.cm-event-boundary{stroke:var(--accent);stroke-width:2;pointer-events:none}
+.cm-event-selection{pointer-events:none}
 .cm-event-legend{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--muted);padding-top:5px}
 .cm-event-legend span{display:inline-flex;gap:5px;align-items:center}
 .cm-event-legend i{width:8px;height:8px;border-radius:1px;display:inline-block}
 .cm-event-mode{display:flex;gap:2px;background:var(--page);border:1px solid var(--line);border-radius:5px;padding:2px}
 .cm-event-mode button{font-size:11px;padding:4px 8px;border-radius:3px;color:var(--muted)}
 .cm-event-mode button[aria-pressed=true]{background:var(--selected);color:var(--text)}
-.cm-path-line{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.cm-path-line{min-width:0}
+.cm-copy-target{position:relative;min-width:0}
+.cm-kv>.cm-copy-target{flex:1}
+.cm-copy-button{position:absolute;top:3px;right:3px;z-index:2;display:grid;place-items:center;width:25px;height:25px;border-radius:4px;color:var(--secondary);background:var(--surface);opacity:0;pointer-events:none;transition:opacity .12s}
+.cm-copy-target:hover>.cm-copy-button,.cm-copy-target:focus-within>.cm-copy-button{opacity:.65;pointer-events:auto}
+.cm-copy-button:hover,.cm-copy-button:focus-visible{opacity:1!important;color:var(--accent)}
+.cm-copy-button svg{width:15px;height:15px;pointer-events:none}
+.cm-path-line>.cm-copy-button,.cm-kv .cm-copy-button{top:50%;transform:translateY(-50%)}
 .cm-path-text{font-family:var(--mono,Consolas,monospace);font-size:13px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;flex:1;min-width:0}
 .cm-path-text span{color:var(--secondary)}
 .cm-path-text strong{font-weight:600;color:var(--text);display:inline-block;max-width:100%;overflow-wrap:anywhere}
@@ -256,7 +265,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 <div class="cm-metrics" id="stats-metrics"></div><div class="cm-panels"><div class="cm-box"><div class="cm-panel-header"><h3>Tool calls by day</h3></div><div id="stats-days"></div></div><div class="cm-box"><div class="cm-panel-header"><h3>Hour of day</h3><span>Local time</span></div><div id="stats-hours"></div></div><div class="cm-box"><div class="cm-panel-header"><h3>Tool usage</h3></div><div id="stats-tools"></div></div><div class="cm-box"><div class="cm-panel-header"><h3>Accessed folders</h3><span>Explicit paths & working directories</span></div><div id="stats-folders"></div></div><div class="cm-box" style="grid-column:1/-1"><div class="cm-panel-header"><h3>Commands</h3><span>Command + working directory</span><div class="cm-spacer"></div><input id="command-search" class="cm-input" placeholder="Filter commands…"></div><div id="stats-commands"></div></div></div></div></section><section class="cm-view" id="view-tools"><div class="cm-section"><div class="flex items-center gap-2"><h2>Available tools</h2><div class="cm-spacer"></div><input id="tool-search" class="cm-input" placeholder="Search tools"><button id="enable-all" class="cm-btn cm-small cm-outline">Enable all</button></div><p class="cm-note">Disabled tools are omitted from discovery and rejected on the server, even when a client has cached their schemas.</p><div class="cm-box" id="tool-list"></div></div></section>
 <section class="cm-view" id="view-instructions"><div class="cm-section"><h2>Server instructions</h2><p class="cm-note">Sent as initialize.instructions to MCP clients. Changes take effect the next time a client initializes; cached Gemini connections may require reconnecting.</p><div class="cm-box"><div class="flex items-center gap-2"><span class="cm-mono">initialize.instructions</span><div class="cm-spacer"></div><span class="cm-label" id="char-count"></span></div><textarea id="instructions" class="cm-editor mt-2" spellcheck="false"></textarea><div class="flex items-center justify-end gap-2 mt-2"><button id="revert" class="cm-btn cm-outline">Revert</button><button id="save" class="cm-btn cm-primary">Save instructions</button></div></div></div></section>
 <section class="cm-view" id="view-processes"><div class="cm-section"><h2>Process sessions</h2><p class="cm-note">Live processes and completed sessions created by the MCP server. Output is available through read_process_output.</p><div id="process-list" class="cm-box"></div><div id="process-output-box" class="cm-box" hidden><div class="flex items-center gap-2"><h2>Process output</h2><div class="cm-spacer"></div><button id="close-output" class="cm-btn cm-small">Close</button></div><pre id="process-output" class="cm-pre"></pre></div></div></section>
-<section class="cm-view" id="view-connection"><div class="cm-section"><h2>Connection</h2><div class="cm-box"><div class="cm-kv"><span>MCP URL</span><span id="mcp-url" class="cm-mono cm-link min-w-0"></span><div class="cm-spacer"></div><button id="copy-url" class="cm-btn cm-small cm-outline">Copy</button></div><div class="cm-kv"><span>Passphrase</span><span id="password" class="cm-mono">••••••••••••••••</span><div class="cm-spacer"></div><button id="show-password" class="cm-btn cm-small">Show</button><button id="copy-password" class="cm-btn cm-small cm-outline">Copy</button></div><div class="cm-kv"><span>Protocol</span><span id="protocol" class="cm-mono"></span></div><div class="cm-kv"><span>Local listener</span><span class="cm-mono">127.0.0.1:18765</span></div><div class="cm-kv"><span>Admin listener</span><span class="cm-mono">127.0.0.1:18766</span></div><div class="cm-detail-label">Tailscale Funnel</div><pre id="funnel" class="cm-pre">Loading…</pre></div><h2>Authorized clients</h2><p class="cm-note">Revoke a client to invalidate its access and refresh tokens. Registration and consent will be required again.</p><div id="client-list" class="cm-box"></div></div></section>
+<section class="cm-view" id="view-connection"><div class="cm-section"><h2>Connection</h2><div class="cm-box"><div class="cm-kv"><span>MCP URL</span><div class="cm-copy-target"><span id="mcp-url" class="cm-mono cm-link min-w-0"></span><button id="copy-url" class="cm-copy-button" aria-label="Copy MCP URL" title="Copy MCP URL"></button></div></div><div class="cm-kv"><span>Passphrase</span><div class="cm-copy-target"><span id="password" class="cm-mono">••••••••••••••••</span><button id="copy-password" class="cm-copy-button" aria-label="Copy passphrase" title="Copy passphrase"></button></div><button id="show-password" class="cm-btn cm-small">Show</button></div><div class="cm-kv"><span>Protocol</span><span id="protocol" class="cm-mono"></span></div><div class="cm-kv"><span>Local listener</span><span class="cm-mono">127.0.0.1:18765</span></div><div class="cm-kv"><span>Admin listener</span><span class="cm-mono">127.0.0.1:18766</span></div><div class="cm-detail-label">Tailscale Funnel</div><pre id="funnel" class="cm-pre">Loading…</pre></div><h2>Authorized clients</h2><p class="cm-note">Revoke a client to invalidate its access and refresh tokens. Registration and consent will be required again.</p><div id="client-list" class="cm-box"></div></div></section>
 </main></div><div id="toast" class="cm-toast" role="status"></div><div id="lightbox" class="cm-lightbox" hidden><button class="cm-btn cm-small" id="close-image">Close ×</button><img id="lightbox-image" alt="Image preview"></div><script>
 
 'use strict';
@@ -268,6 +277,8 @@ function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.classNa
 function showToast(s){$('toast').textContent=s;$('toast').dataset.show='true';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').dataset.show='false',2400)}
 async function api(path,method='GET',data){const r=await fetch('/api/'+path,{method,headers:method==='GET'?{}:{'Content-Type':'application/json','X-Computer-MCP':'1'},body:data===undefined?undefined:JSON.stringify(data)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 function query(path,p){return path+'?'+new URLSearchParams(p)}
+function copyIcon(button){const svg=svgNode('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});svg.append(svgNode('rect',{x:8,y:8,width:12,height:12,rx:2}),svgNode('path',{d:'M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2'}));button.append(svg)}
+function copyButton(label,get){const b=node('button','cm-copy-button');b.title=label;b.setAttribute('aria-label',label);copyIcon(b);b.onclick=()=>copy(get());return b}
 async function copy(s){try{await navigator.clipboard.writeText(s);showToast('Copied')}catch(e){showToast('Clipboard unavailable')}}
 function fmtTime(n){return new Date(n).toLocaleTimeString('ja-JP',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'})+'.'+String(n%1000).padStart(3,'0')}
 function fmtDate(n){return new Date(n).toLocaleDateString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit'})}
@@ -300,53 +311,53 @@ $('prev-page').onclick=()=>{page=Math.max(0,page-1);loadTrace(false)};
 $('next-page').onclick=()=>{page++;loadTrace(false)};
 let highlightRange=null;
 function isHighlighted(e){return highlightRange!==null&&e.started>=highlightRange[0]&&e.started<=highlightRange[1]}
-function paintRange(){document.querySelectorAll('[data-eventid]').forEach(r=>r.dataset.highlighted=String(isHighlighted({started:Number(r.dataset.started)})));document.querySelectorAll('.cm-event-mark').forEach(r=>r.dataset.highlighted=String(isHighlighted({started:Number(r.dataset.started)})));$('clear-range').disabled=!highlightRange;const count=timelineData?.events.filter(isHighlighted).length||0;$('range-count').textContent=highlightRange?count+' highlighted':''}
-function setHighlight(from,to){highlightRange=[Math.floor(from),Math.ceil(to)];paintRange();if(timelineData)drawTimeline(timelineData)}
+function paintRange(){document.querySelectorAll('[data-eventid],.cm-event-mark').forEach(r=>{const hit=isHighlighted({started:Number(r.dataset.started)});r.dataset.highlighted=String(hit);r.dataset.dimmed=String(highlightRange!==null&&!hit)});$('clear-range').disabled=!highlightRange;const count=timelineData?.events.filter(isHighlighted).length||0;$('range-count').textContent=highlightRange?count+' highlighted':''}
+function scrollHistory(e,index,total){const targetPage=Math.floor((total-1-index)/PAGE);const scroll=()=>document.querySelector('[data-eventid="'+e.id+'"]')?.scrollIntoView({block:'center',behavior:'instant'});if(page===targetPage&&document.querySelector('[data-eventid="'+e.id+'"]'))scroll();else{page=targetPage;loadTrace(false).then(scroll)}}
+function scrollHighlight(){if(!timelineData||!highlightRange)return;const events=timelineData.events,i=events.findLastIndex(isHighlighted);if(i>=0)scrollHistory(events[i],i,events.length)}
 $('clear-range').onclick=()=>{highlightRange=null;paintRange();if(timelineData)drawTimeline(timelineData)};
 function openTrace({from=0,to=0,q='',kind='',id=null}={}){if(from||to){customRange=[from,to];$('range').value='custom'}else{customRange=null;$('range').value='fit'}$('search').value=q;$('kind').value=kind;$('status').value='';page=0;switchView('activity');if(id!==null)selectEvent(id)}
-let timelineDragging=false,timelineMode='order',timelineFirst=true;
+let timelineDragging=false,timelineMode='order';
 window.addEventListener('resize',()=>{if(active==='activity'&&timelineData)drawTimeline(timelineData)});
 function svgNode(tag,attrs={},value){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(value!==undefined)e.textContent=value;return e}
 function highlightTimeline(){document.querySelectorAll('.cm-event-mark').forEach(e=>e.dataset.selected=String(Number(e.dataset.event)===selected))}
-function jumpEvent(e,index,total){page=Math.floor((total-1-index)/PAGE);selectEvent(e.id);loadTrace(false).then(()=>document.querySelector('[data-eventid="'+e.id+'"]')?.scrollIntoView({block:'nearest'}))}
-function setTimelineMode(mode){timelineMode=mode;$('timeline-order').setAttribute('aria-pressed',String(mode==='order'));$('timeline-elapsed').setAttribute('aria-pressed',String(mode==='elapsed'));timelineFirst=true;if(timelineData)drawTimeline(timelineData)}
+function jumpEvent(e,index,total){selectEvent(e.id);scrollHistory(e,index,total)}
+function setTimelineMode(mode){timelineMode=mode;$('timeline-order').setAttribute('aria-pressed',String(mode==='order'));$('timeline-elapsed').setAttribute('aria-pressed',String(mode==='elapsed'));if(timelineData)drawTimeline(timelineData)}
 $('timeline-order').onclick=()=>setTimelineMode('order');$('timeline-elapsed').onclick=()=>setTimelineMode('elapsed');
 function drawTimeline(t){
  if(timelineDragging)return;timelineData=t;
- const wrap=$('timeline-lanes'),legend=$('timeline-legend'),previous=wrap.scrollLeft,atEnd=previous+wrap.clientWidth>=wrap.scrollWidth-8,events=t.events,ordered=timelineMode==='order',hasProcess=events.some(e=>e.kind==='process');
+ const wrap=$('timeline-lanes'),legend=$('timeline-legend'),events=t.events,ordered=timelineMode==='order';
  wrap.replaceChildren();legend.replaceChildren();
- $('timeline-range').textContent=events.length.toLocaleString()+(t.total>events.length?' of '+t.total.toLocaleString():'')+' events · '+(ordered?'event order · // marks gaps ≥10 s':fmtDuration(t.to-t.from)+' elapsed');
+ $('timeline-range').textContent=events.length.toLocaleString()+(t.total>events.length?' of '+t.total.toLocaleString():'')+' events · '+(ordered?'event order':fmtDuration(t.to-t.from)+' elapsed');
  if(!events.length){wrap.append(node('div','cm-note','No matching events'));paintRange();return}
- const breaks=events.map((e,i)=>i>0&&e.started-events[i-1].started>=10000),gap=15,gapTotal=ordered?breaks.filter(Boolean).length*gap:0;
- const width=Math.max(wrap.clientWidth-1,ordered?events.length*8+gapTotal+24:0,320),height=ordered?66:hasProcess?86:66,pad=12,span=Math.max(1,t.to-t.from),inner=width-pad*2,step=(inner-gapTotal)/events.length;
- let cursor=pad;const positions=events.map((e,i)=>{if(ordered&&breaks[i])cursor+=gap;const x=cursor;cursor+=step;return x});
- const svg=svgNode('svg',{class:'cm-event-svg',width,height,viewBox:'0 0 '+width+' '+height,role:'img','aria-label':ordered?'Individual events in chronological order':'Individual event durations on an elapsed-time axis'});
- const xAt=n=>pad+inner*Math.max(0,Math.min(1,(n-t.from)/span));
- const xFor=(e,i)=>ordered?positions[i]:xAt(e.started);
- const axisY=24;svg.append(svgNode('line',{x1:pad,x2:width-pad,y1:axisY,y2:axisY,class:'cm-event-axis'}));
- const ticks=ordered?Math.min(events.length-1,Math.max(2,Math.min(12,Math.floor(width/165)))):Math.max(2,Math.min(12,Math.floor(width/165)));
- for(let k=0;k<=ticks;k++){const i=Math.min(events.length-1,Math.round(k*(events.length-1)/Math.max(1,ticks))),x=ordered?positions[i]:xAt(t.from+span*k/ticks),time=ordered?events[i].started:t.from+span*k/ticks;const label=span>86400000?fmtDate(time):new Date(time).toLocaleTimeString('ja-JP',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});svg.append(svgNode('line',{x1:x,x2:x,y1:axisY-4,y2:axisY+4,class:'cm-event-axis'}),svgNode('text',{x:k===ticks?width-pad:x,y:16,'text-anchor':k===0?'start':k===ticks?'end':'middle'},label))}
- const kinds=new Set();
- if(ordered){for(let i=1;i<events.length;i++){if(!breaks[i])continue;const x=positions[i]-gap/2;const mark=svgNode('g');mark.append(svgNode('path',{d:'M '+(x-5)+' 48 l 5 -16 m 1 16 l 5 -16',class:'cm-event-break'}),svgNode('title',{},'Time between event starts: '+fmtDuration(events[i].started-events[i-1].started)));svg.append(mark)}}
- for(let i=0;i<events.length;i++){const e=events[i],kind=e.kind==='tool'?'tool':e.kind==='process'?'process':'setup';kinds.add(kind);
-  const x=xFor(e,i),actual=ordered?Math.max(3,step-2):Math.max(2,xAt(e.ended??Date.now())-x),w=ordered?actual:Math.min(actual,Math.max(2,width-pad-x)),y=ordered?32:kind==='process'?52:30,h=kind==='setup'?7:18;
-  const rect=svgNode('rect',{x:x+(ordered?1:0),y:kind==='setup'?y+5:y,width:w,height:h,rx:kind==='setup'?2:1,class:'cm-event-mark','data-kind':kind,'data-status':e.status,'data-event':e.id,'data-started':e.started,'data-highlighted':String(isHighlighted(e)),'data-index':i,'data-selected':String(e.id===selected),tabindex:0});
-  rect.append(svgNode('title',{},e.name+' · '+fmtFull(e.started)+' · '+duration(e)+' · '+e.status));rect.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();jumpEvent(e,i,events.length)}};svg.append(rect)
- }
+ const kindOf=e=>e.kind==='tool'?'tool':e.kind==='process'?'process':'setup',kinds=new Set(events.map(kindOf));
+ const lanes=['setup','process','tool'].filter(k=>kinds.has(k)),width=Math.max(1,wrap.clientWidth),pad=Math.min(12,width/8),inner=Math.max(1,width-pad*2),axisY=22,height=axisY+lanes.length*16+8,span=Math.max(1,t.to-t.from),step=inner/events.length;
+ const positions=events.map((e,i)=>pad+step*i),xAt=n=>pad+inner*Math.max(0,Math.min(1,(n-t.from)/span)),xFor=(e,i)=>ordered?positions[i]:xAt(e.started);
+ const svg=svgNode('svg',{class:'cm-event-svg',width,height,viewBox:'0 0 '+width+' '+height,role:'img','aria-label':ordered?'Individual events in chronological order':'Event durations on an elapsed-time axis'});
+ svg.append(svgNode('line',{x1:pad,x2:width-pad,y1:axisY,y2:axisY,class:'cm-event-axis'}));
+ const ticks=ordered?Math.min(events.length-1,Math.max(2,Math.min(10,Math.floor(width/140)))):Math.max(2,Math.min(10,Math.floor(width/140)));
+ for(let k=0;k<=ticks;k++){const i=Math.min(events.length-1,Math.round(k*(events.length-1)/Math.max(1,ticks))),x=ordered?positions[i]:xAt(t.from+span*k/ticks),time=ordered?events[i].started:t.from+span*k/ticks,label=span>86400000?fmtDate(time):new Date(time).toLocaleTimeString('ja-JP',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});svg.append(svgNode('text',{x:k===ticks&&ticks?width-pad:x,y:15,'text-anchor':k===0?'start':k===ticks?'end':'middle'},label))}
+ const selection=svgNode('g',{class:'cm-event-selection'});svg.append(selection);
+ for(let i=0;i<events.length;i++){const e=events[i],kind=kindOf(e),x=xFor(e,i),w=ordered?Math.max(.12,step*.86):Math.min(Math.max(1.5,xAt(e.ended??Date.now())-x),Math.max(1.5,width-pad-x)),y=axisY+4+lanes.indexOf(kind)*16;
+  const rect=svgNode('rect',{x:x+(ordered?step*.07:0),y,width:w,height:12,rx:Math.min(1,w/3),class:'cm-event-mark','data-kind':kind,'data-status':e.status,'data-event':e.id,'data-started':e.started,'data-highlighted':String(isHighlighted(e)),'data-index':i,'data-selected':String(e.id===selected),tabindex:0});
+  rect.append(svgNode('title',{},e.name+' · '+fmtFull(e.started)+' · '+duration(e)+' · '+e.status));rect.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();jumpEvent(e,i,events.length)}};svg.append(rect)}
+ const boundaries=svgNode('g',{class:'cm-event-selection'});svg.append(boundaries);
+ function showSelection(lo,hi){selection.replaceChildren();boundaries.replaceChildren();if(lo==null)return;selection.append(svgNode('rect',{x:lo,y:axisY,width:Math.max(1,hi-lo),height:height-axisY,class:'cm-event-brush'}));for(const x of [lo,hi])boundaries.append(svgNode('line',{x1:x,x2:x,y1:axisY,y2:height,class:'cm-event-boundary'}))}
+ function restoreSelection(){if(!highlightRange){showSelection(null);return}if(!ordered){showSelection(xAt(highlightRange[0]),xAt(highlightRange[1]));return}const indices=events.map((e,i)=>isHighlighted(e)?i:-1).filter(i=>i>=0);if(!indices.length){showSelection(null);return}const a=indices[0],b=indices[indices.length-1];showSelection(positions[a],positions[b]+step)}
  for(const [kind,label,color] of [['tool','Tool calls','var(--warn)'],['process','Processes','var(--success)'],['setup','Setup','var(--done)']]){if(!kinds.has(kind))continue;const s=node('span'),dot=node('i');dot.style.background=color;s.append(dot,document.createTextNode(label));legend.append(s)}
  if(events.some(e=>e.status==='error')){const s=node('span'),dot=node('i');dot.style.background='var(--error)';s.append(dot,document.createTextNode('Error'));legend.append(s)}
- legend.append(node('span','cm-note','Click event · drag to highlight · list stays unchanged'));
- let start=null,brush=null,downIndex=null;const pos=e=>Math.max(pad,Math.min(width-pad,e.clientX-svg.getBoundingClientRect().left));
- svg.onpointerdown=e=>{if(e.button!==0)return;start=pos(e);downIndex=e.target.dataset.index==null?null:Number(e.target.dataset.index);timelineDragging=true;svg.setPointerCapture(e.pointerId)};
- svg.onpointermove=e=>{if(start===null)return;const x=pos(e);if(Math.abs(x-start)<4&&!brush)return;if(!brush){brush=svgNode('rect',{y:axisY+4,height:height-axisY-6,class:'cm-event-brush'});svg.append(brush)}brush.setAttribute('x',Math.min(start,x));brush.setAttribute('width',Math.abs(x-start))};
- svg.onpointerup=e=>{if(start===null)return;const x=pos(e),lo=Math.min(start,x),hi=Math.max(start,x);timelineDragging=false;start=null;brush?.remove();brush=null;if(hi-lo<4){if(downIndex!==null)jumpEvent(events[downIndex],downIndex,events.length);return}if(ordered){const indexAt=x=>Math.max(0,positions.findLastIndex(p=>p<=x));const a=indexAt(lo),b=indexAt(hi);setHighlight(events[a].started,events[b].started)}else setHighlight(t.from+(lo-pad)/inner*span,t.from+(hi-pad)/inner*span)};
- svg.onpointercancel=()=>{timelineDragging=false;start=null;brush?.remove();brush=null};if(highlightRange){const indices=events.map((e,i)=>isHighlighted(e)?i:-1).filter(i=>i>=0);if(indices.length){const a=indices[0],b=indices[indices.length-1],lo=ordered?positions[a]:xAt(highlightRange[0]),hi=ordered?positions[b]+step:xAt(highlightRange[1]);svg.insertBefore(svgNode('rect',{x:lo,y:axisY+4,width:Math.max(4,hi-lo),height:height-axisY-6,class:'cm-event-brush'}),svg.children[1])}}wrap.append(svg);paintRange();
- wrap.scrollLeft=ordered&&(timelineFirst||atEnd)?wrap.scrollWidth:previous;timelineFirst=false
+ legend.append(node('span','cm-note','Click event · drag to highlight range'));
+ let start=null,downIndex=null,prior=null,dragged=false;const pos=e=>Math.max(pad,Math.min(width-pad,(e.clientX-svg.getBoundingClientRect().left)*width/svg.getBoundingClientRect().width)),indexAt=x=>Math.min(events.length-1,Math.max(0,Math.floor((x-pad)/step)));
+ function rangeAt(lo,hi){if(ordered){return [events[indexAt(lo)].started,events[indexAt(hi)].started]}return [Math.floor(t.from+(lo-pad)/inner*span),Math.ceil(t.from+(hi-pad)/inner*span)]}
+ svg.onpointerdown=e=>{if(e.button!==0)return;start=pos(e);downIndex=e.target.dataset.index==null?null:Number(e.target.dataset.index);prior=highlightRange;dragged=false;timelineDragging=true;svg.setPointerCapture(e.pointerId)};
+ svg.onpointermove=e=>{if(start===null)return;const x=pos(e);if(Math.abs(x-start)<4&&!dragged)return;dragged=true;const lo=Math.min(start,x),hi=Math.max(start,x);highlightRange=rangeAt(lo,hi);showSelection(lo,hi);paintRange()};
+ svg.onpointerup=e=>{if(start===null)return;const x=pos(e),lo=Math.min(start,x),hi=Math.max(start,x);timelineDragging=false;start=null;if(!dragged&&hi-lo<4){const i=downIndex??(ordered?indexAt(x):events.reduce((best,item,j)=>Math.abs(xAt(item.started)-x)<Math.abs(xAt(events[best].started)-x)?j:best,0));jumpEvent(events[i],i,events.length);return}highlightRange=rangeAt(lo,hi);restoreSelection();paintRange();scrollHighlight()};
+ svg.onpointercancel=()=>{timelineDragging=false;start=null;highlightRange=prior;restoreSelection();paintRange()};
+ wrap.append(svg);restoreSelection();paintRange()
 }
 function renderTrace(data){
  const list=$('activity-rows');list.replaceChildren();$('count').textContent=data.total+' events';$('trace-total').textContent=data.total+' matching events';$('page-label').textContent=data.total?((page*PAGE+1)+'–'+Math.min(data.total,(page+1)*PAGE)):'0';$('prev-page').disabled=page===0;$('next-page').disabled=(page+1)*PAGE>=data.total;
  if(!data.events.length){list.append(empty());return}
- for(const e of data.events){const r=node('button','cm-trace-row');r.dataset.selected=String(selected===e.id);r.dataset.eventid=e.id;r.dataset.started=e.started;r.dataset.highlighted=String(isHighlighted(e));r.append(node('span','cm-mono cm-row-value',fmtTime(e.started)),tag(e),node('span','cm-trace-operation',e.name));const summary=node('span','cm-trace-summary');summary.append(node('span','',e.request||'—'));if(e.result){summary.append(node('span','cm-trace-arrow','→'),node('span','',e.result))}r.append(summary);const st=node('span','cm-status');st.append(dot(e.status),node('span','cm-row-value',duration(e)));r.append(st);r.onclick=()=>selectEvent(e.id);list.append(r)}
+ for(const e of data.events){const r=node('button','cm-trace-row');r.dataset.selected=String(selected===e.id);r.dataset.eventid=e.id;r.dataset.started=e.started;r.dataset.highlighted=String(isHighlighted(e));r.dataset.dimmed=String(highlightRange!==null&&!isHighlighted(e));r.append(node('span','cm-mono cm-row-value',fmtTime(e.started)),tag(e),node('span','cm-trace-operation',e.name));const summary=node('span','cm-trace-summary');summary.append(node('span','',e.request||'—'));if(e.result){summary.append(node('span','cm-trace-arrow','→'),node('span','',e.result))}r.append(summary);const st=node('span','cm-status');st.append(dot(e.status),node('span','cm-row-value',duration(e)));r.append(st);r.onclick=()=>selectEvent(e.id);list.append(r)}
 }
 async function loadTrace(withTimeline=true){
  const seq=++traceSeq,p=traceParams();try{
@@ -362,8 +373,7 @@ function field(body,key,val){const r=node('div','cm-field');r.append(node('span'
 function jsonBlock(body,value){
  const source=JSON.stringify(value,null,2)??'null';const pre=node('pre','cm-json'),str=source.length>300000?source.slice(0,300000)+'\n… (display truncated)':source;
  const pattern=/"(?:\\.|[^"\\])*"(?=\s*:)|"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\b(?:true|false|null)\b/g;let last=0;
- for(const match of str.matchAll(pattern)){const token=match[0],idx=match.index;pre.append(document.createTextNode(str.slice(last,idx)));const cls=token.startsWith('"')?(/\s*:/.test(str.slice(idx+token.length,idx+token.length+5))?'cm-j-key':'cm-j-string'):['true','false','null'].includes(token)?'cm-j-literal':'cm-j-number';pre.append(node('span',cls,token));last=idx+token.length}pre.append(document.createTextNode(str.slice(last)));body.append(pre);
- const copyRow=node('div','flex items-center justify-end mt-2');const b=node('button','cm-btn cm-small cm-outline','Copy JSON');b.onclick=()=>copy(source);copyRow.append(b);body.append(copyRow)
+ for(const match of str.matchAll(pattern)){const token=match[0],idx=match.index;pre.append(document.createTextNode(str.slice(last,idx)));const cls=token.startsWith('"')?(/\s*:/.test(str.slice(idx+token.length,idx+token.length+5))?'cm-j-key':'cm-j-string'):['true','false','null'].includes(token)?'cm-j-literal':'cm-j-number';pre.append(node('span',cls,token));last=idx+token.length}pre.append(document.createTextNode(str.slice(last)));const target=node('div','cm-copy-target');target.append(pre,copyButton('Copy JSON',()=>source));body.append(target)
 }
 function showImage(src){$('lightbox-image').src=src;$('lightbox').hidden=false}
 $('close-image').onclick=()=>{$('lightbox').hidden=true;$('lightbox-image').removeAttribute('src')};$('lightbox').onclick=e=>{if(e.target===$('lightbox'))$('close-image').click()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lightbox').hidden)$('close-image').click()});
@@ -383,7 +393,7 @@ function renderDetail(){
   section(body,'Client capabilities');jsonBlock(body,d.input?.capabilities??{});return
  }
  if(d.input?.command){section(body,'Command');body.append(node('pre','cm-command',d.input.command));if(d.input.cwd)field(body,'Working directory',d.input.cwd)}
- else if(typeof d.input?.path==='string'){section(body,'Path');const line=node('div','cm-path-line'),path=node('div','cm-path-text'),p=d.input.path,split=Math.max(p.lastIndexOf('\\'),p.lastIndexOf('/'))+1;const folder=node('span');for(const part of p.slice(0,split).match(/[^\\/]*[\\/]|[^\\/]+/g)||[]){folder.append(document.createTextNode(part),document.createElement('wbr'))}path.append(folder,node('strong','',p.slice(split)));const button=node('button','cm-btn cm-small cm-outline','Copy');button.onclick=()=>copy(p);line.append(path,button);body.append(line)}
+ else if(typeof d.input?.path==='string'){section(body,'Path');const line=node('div','cm-path-line cm-copy-target'),path=node('div','cm-path-text'),p=d.input.path,split=Math.max(p.lastIndexOf('\\'),p.lastIndexOf('/'))+1;const folder=node('span');for(const part of p.slice(0,split).match(/[^\\/]*[\\/]|[^\\/]+/g)||[]){folder.append(document.createTextNode(part),document.createElement('wbr'))}path.append(folder,node('strong','',p.slice(split)));line.append(path,copyButton('Copy path',()=>p));body.append(line)}
  else if(d.input&&Object.keys(d.input).length){section(body,'Request');jsonBlock(body,d.input)}
  artifacts(body,d);section(body,'Result');readableResult(body,d)
 }
@@ -426,7 +436,7 @@ $('save').onclick=async()=>{try{const instructions=$('instructions').value;await
 let outputSession=null;$("close-output").onclick=()=>{outputSession=null;$("process-output-box").hidden=true};async function showOutput(id){outputSession=id;$("process-output-box").hidden=false;try{const data=await api("processes/"+encodeURIComponent(id)+"/output");$("process-output").textContent=data.output||"(No output yet)"}catch(e){showToast(e.message)}}
 async function loadProcesses(){try{processes=await api('processes');const list=$('process-list');list.replaceChildren();for(const p of processes){const row=node('div','cm-tool-row');const d=node('div','min-w-0 flex-1');d.append(node('div','cm-tool-name cm-row-value',p.command),node('div','cm-tool-desc cm-mono','PID '+p.pid+' · '+p.cwd+' · '+fmtTime(p.started)));row.append(d,node('span','cm-label',p.status.state+(p.status.exit_code!==undefined?' / '+p.status.exit_code:'')));const btn=node("button","cm-btn cm-small cm-outline","Output");btn.onclick=()=>showOutput(p.session_id);row.append(btn);list.append(row)}if(!processes.length)list.append(node('div','cm-empty','No process sessions'));if(outputSession)showOutput(outputSession)}catch(e){showToast(e.message)}}
 async function loadConnection(){try{const status=await api('status');$('funnel').textContent=status.funnel||'Not configured';clients=await api('clients');const list=$('client-list');list.replaceChildren();for(const c of clients){const row=node('div','cm-tool-row');const d=node('div','min-w-0 flex-1');d.append(node('div','cm-tool-name cm-row-value',c.id.slice(0,12)+'…'),node('div','cm-tool-desc',c.method+' · '+c.access+' active access · '+c.refresh+' refresh'),node('div','cm-tool-desc cm-row-value',c.redirects.join(', ')));const btn=node('button','cm-btn cm-small cm-outline cm-danger','Revoke');btn.onclick=async()=>{btn.disabled=true;try{await api('clients/'+encodeURIComponent(c.id)+'/revoke','POST',{});loadConnection();showToast('Client revoked')}catch(e){showToast(e.message);btn.disabled=false}};row.append(d,btn);list.append(row)}if(!clients.length)list.append(node('div','cm-empty','No registered clients'))}catch(e){showToast(e.message)}}
-$('copy-url').onclick=()=>config&&copy(config.mcp_url);$('copy-password').onclick=()=>config&&copy(config.passphrase);$('show-password').onclick=()=>{revealed=!revealed;$('password').textContent=revealed?config.passphrase:'••••••••••••••••';$('show-password').textContent=revealed?'Hide':'Show'};
+copyIcon($('copy-url'));copyIcon($('copy-password'));$('copy-url').onclick=()=>config&&copy(config.mcp_url);$('copy-password').onclick=()=>config&&copy(config.passphrase);$('show-password').onclick=()=>{revealed=!revealed;$('password').textContent=revealed?config.passphrase:'••••••••••••••••';$('show-password').textContent=revealed?'Hide':'Show'};
 
 async function init(){try{config=await api('config');$('side-version').textContent='v'+config.version+' · '+config.protocol;$('mcp-url').textContent=config.mcp_url;$('protocol').textContent=config.protocol;$('instructions').value=config.instructions;countChars();renderTools();switchView('dashboard');markLive();const stream=new EventSource('/api/stream');stream.onopen=markLive;stream.onmessage=schedule;stream.onerror=()=>{$('connection-state').textContent='Reconnecting';$('connection-dot').dataset.state='error'};setInterval(()=>{if(active==='activity'&&live)loadTrace();else if(active==='processes')loadProcesses()},4000)}catch(e){showToast(e.message);setTimeout(init,2000)}}init();
 </script></body></html>

@@ -36,6 +36,10 @@ try{
   const rows=await eventually(()=>js("document.querySelectorAll('#activity-rows [data-eventid]').length"));
   await eventually(()=>js("document.querySelectorAll('#timeline-lanes .cm-event-mark').length>0"));
   assert.ok(await js("document.querySelector('#timeline-lanes .cm-event-svg').getBoundingClientRect().height>=60"));
+  assert.ok(await js("(()=>{const e=document.getElementById('timeline-lanes');return e.scrollWidth===e.clientWidth&&getComputedStyle(e).overflowX==='hidden'})()"));
+  await cdp('Emulation.setDeviceMetricsOverride',{width:2048,height:1120,deviceScaleFactor:1,mobile:false});
+  await eventually(()=>js("(()=>{const e=document.getElementById('timeline-lanes'),s=e.querySelector('svg');return e.scrollWidth===e.clientWidth&&Math.abs(s.getBoundingClientRect().width-e.clientWidth)<1})()"));
+  await cdp('Emulation.clearDeviceMetricsOverride');
   await js("document.getElementById('timeline-elapsed').click()");
   assert.ok(await js("document.getElementById('timeline-elapsed').getAttribute('aria-pressed')==='true' && document.querySelectorAll('#timeline-lanes .cm-event-mark').length>0"));
   await js("document.getElementById('timeline-order').click()");
@@ -43,6 +47,10 @@ try{
   await eventually(()=>js("document.querySelector('#detail-body .cm-readable')?.textContent.length>0"));
   await js("document.querySelector('[data-detailtab=request]').click()");
   assert.ok(await js("document.querySelectorAll('#detail-body .cm-j-key').length>0"));
+  assert.ok(await js("(()=>{const b=document.querySelector('#detail-body .cm-copy-button');return b&&getComputedStyle(b).position==='absolute'&&getComputedStyle(b).opacity==='0'&&b.querySelector('svg')!==null})()"));
+  const jsonHover=await js("(()=>{const r=document.querySelector('#detail-body .cm-copy-target').getBoundingClientRect();return {x:r.left+8,y:r.top+8}})()");
+  await cdp('Input.dispatchMouseEvent',{type:'mouseMoved',...jsonHover});
+  await eventually(()=>js("Number(getComputedStyle(document.querySelector('#detail-body .cm-copy-button')).opacity)>.4"));
   const imageRow=await js("Array.from(document.querySelectorAll('#activity-rows [data-eventid]')).find(x=>x.textContent.includes('history-preview-'))?.dataset.eventid");
   if(imageRow){
     const point=await js("(()=>{const e=document.querySelector('[data-event=\""+imageRow+"\"]');e.scrollIntoView({block:'nearest',inline:'nearest'});const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");
@@ -50,18 +58,22 @@ try{
     await cdp('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point});
     await eventually(()=>js("document.querySelector('#detail-body .cm-image')?.naturalWidth>0"));
     assert.ok(await js("document.querySelector('#detail-body .cm-path-text') && !document.querySelector('#detail-body .cm-readable')"));
+    assert.ok(await js("getComputedStyle(document.querySelector('.cm-path-line>.cm-copy-button')).position==='absolute'"));
     await js("document.querySelector('#detail-body .cm-image').click()");
     assert.ok(await js("!document.getElementById('lightbox').hidden"));
     await js("document.getElementById('close-image').click()");
-    const p=await js("(()=>{const r=document.getElementById('timeline-lanes').getBoundingClientRect();return {x:r.right-140,y:r.top+40}})()");
-    const initial=await js("document.getElementById('count').textContent+'|'+document.getElementById('range').value+'|'+document.getElementById('page-label').textContent");
+    const p=await js("(()=>{const r=document.getElementById('timeline-lanes').getBoundingClientRect();return {x:r.left+r.width*.18,y:r.top+40}})()");
+    const initial=await js("document.getElementById('count').textContent+'|'+document.getElementById('range').value");
     await cdp('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...p});
     await cdp('Input.dispatchMouseEvent',{type:'mouseMoved',button:'left',buttons:1,x:p.x+90,y:p.y});
     await cdp('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,x:p.x+90,y:p.y});
     await eventually(()=>js("document.querySelectorAll('.cm-event-mark[data-highlighted=true]').length>0 && document.querySelectorAll('#activity-rows [data-highlighted=true]').length>0"));
-    assert.equal(await js("document.getElementById('count').textContent+'|'+document.getElementById('range').value+'|'+document.getElementById('page-label').textContent"),initial);
+    assert.equal(await js("document.getElementById('count').textContent+'|'+document.getElementById('range').value"),initial);
+    assert.ok(await js("document.querySelectorAll('.cm-event-boundary').length===2 && document.querySelectorAll('.cm-event-mark[data-dimmed=true]').length>0 && document.querySelectorAll('#activity-rows [data-dimmed=true]').length>0"));
+    await eventually(()=>js("(()=>{const box=document.getElementById('trace-scroll').getBoundingClientRect();return Array.from(document.querySelectorAll('#activity-rows [data-highlighted=true]')).some(r=>{const b=r.getBoundingClientRect();return b.top>=box.top&&b.bottom<=box.bottom})})()"));
+    const rangeShot=await cdp('Page.captureScreenshot',{format:'png'});await writeFile(join(tmpdir(),'computer-mcp-selection.png'),Buffer.from(rangeShot.data,'base64'));
     await js("document.getElementById('clear-range').click()");
-    assert.equal(await js("document.querySelectorAll('.cm-event-mark[data-highlighted=true],#activity-rows [data-highlighted=true]').length"),0);
+    assert.equal(await js("document.querySelectorAll('.cm-event-mark[data-highlighted=true],#activity-rows [data-highlighted=true],.cm-event-boundary,[data-dimmed=true]').length"),0);
   }
   await js("document.querySelector('[data-nav=calendar]').click()");
   await eventually(()=>js("document.querySelectorAll('.cm-cal .cm-day').length>=28"));
@@ -77,6 +89,7 @@ try{
   await js("document.querySelector('[data-nav=connection]').click()");
   assert.ok(await js("document.getElementById('mcp-url').textContent.endsWith('/mcp')"));
   assert.ok(await js("document.getElementById('password').textContent.startsWith('•')"));
+  assert.ok(await js("['copy-url','copy-password'].every(id=>getComputedStyle(document.getElementById(id)).position==='absolute')"));
   await js("document.querySelector('[data-nav=activity]').click(); document.getElementById('range').value='fit'; document.getElementById('range').dispatchEvent(new Event('change'));");
   await sleep(300);
   const shot=await cdp('Page.captureScreenshot',{format:'png'});
