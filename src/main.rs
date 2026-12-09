@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod auth;
 mod documents;
+mod history;
 mod tools;
 mod tray;
 use anyhow::{Result, anyhow};
@@ -138,6 +139,7 @@ fn init() -> Result<Shared> {
     };
     let db = Connection::open(data.join("state.sqlite3"))?;
     db.execute_batch("PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS clients(id TEXT PRIMARY KEY, secret TEXT, method TEXT NOT NULL, redirects TEXT NOT NULL); CREATE TABLE IF NOT EXISTS pending(id TEXT PRIMARY KEY,payload TEXT NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS codes(id TEXT PRIMARY KEY,payload TEXT NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS access(id TEXT PRIMARY KEY,client TEXT NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS refresh(id TEXT PRIMARY KEY,client TEXT NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT,kind TEXT NOT NULL,name TEXT NOT NULL,client TEXT NOT NULL,started INTEGER NOT NULL,ended INTEGER,status TEXT NOT NULL,input TEXT,output TEXT); UPDATE events SET status='interrupted',ended=started WHERE status='running';")?;
+    history::init(&db)?;
     Ok(Arc::new(App {
         data,
         cfg: Mutex::new(cfg),
@@ -246,6 +248,7 @@ async fn mcp(State(a): State<Shared>, h: HeaderMap, req: Request<Body>) -> Respo
             match r {
                 Ok(v) => {
                     let (content, meta) = documents::mcp_content(&v);
+                    history::save_artifacts(&a, e, &content);
                     a.finish(e, "success", &meta);
                     json!({"content":content,"isError":false})
                 }
@@ -352,6 +355,7 @@ async fn run(a: Shared) -> Result<()> {
         .route("/", get(admin_index))
         .route("/api/config", get(admin_config).put(update_config))
         .route("/api/events", get(events))
+        .merge(history::router())
         .route("/api/stream", get(stream))
         .route("/api/processes", get(admin_processes))
         .route("/api/processes/{id}/output", get(admin_output))

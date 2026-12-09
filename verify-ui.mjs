@@ -23,8 +23,26 @@ try{
   ws.onmessage=e=>{const x=JSON.parse(e.data);if(x.id&&pending.has(x.id)){const [resolve,reject]=pending.get(x.id);pending.delete(x.id);x.error?reject(Error(JSON.stringify(x.error))):resolve(x.result)}};
   const cdp=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,[resolve,reject]);ws.send(JSON.stringify({id,method,params}))});
   const js=async expression=>(await cdp('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})).result.value;
-  await eventually(()=>js("document.getElementById('connection-state')?.textContent==='Live' && document.querySelectorAll('#activity-rows .cm-row').length>0"));
-  const rows=await js("document.querySelectorAll('#activity-rows .cm-row').length");
+  await eventually(()=>js("document.getElementById('connection-state')?.textContent==='Live' && document.querySelectorAll('#dashboard-metrics .cm-metric').length===4"));
+  await js("document.querySelector('[data-nav=activity]').click()");
+  const rows=await eventually(()=>js("document.querySelectorAll('#activity-rows [data-eventid]').length"));
+  assert.ok(await js("document.querySelector('#timeline-lanes .cm-trace-track')?.getBoundingClientRect().height>=24"));
+  await js("Array.from(document.querySelectorAll('#activity-rows [data-eventid]')).find(x=>x.textContent.includes('initialize'))?.click()");
+  await eventually(()=>js("document.querySelector('#detail-body .cm-readable')?.textContent.length>0"));
+  await js("document.querySelector('[data-detailtab=request]').click()");
+  assert.ok(await js("document.querySelectorAll('#detail-body .cm-j-key').length>0"));
+  const imageRow=await js("Array.from(document.querySelectorAll('#activity-rows [data-eventid]')).find(x=>x.textContent.includes('history-preview-'))?.dataset.eventid");
+  if(imageRow){
+    await js("document.querySelector('[data-eventid=\""+imageRow+"\"]').click()");
+    await eventually(()=>js("document.querySelector('#detail-body .cm-image')?.naturalWidth>0"));
+    await js("document.querySelector('#detail-body .cm-image').click()");
+    assert.ok(await js("!document.getElementById('lightbox').hidden"));
+    await js("document.getElementById('lightbox').click()");
+  }
+  await js("document.querySelector('[data-nav=calendar]').click()");
+  await eventually(()=>js("document.querySelectorAll('.cm-cal .cm-day').length>=28"));
+  await js("document.querySelector('[data-nav=statistics]').click()");
+  await eventually(()=>js("document.querySelectorAll('#stats-metrics .cm-metric').length===4"));
   await js("document.querySelector('[data-nav=tools]').click()");
   const count=await eventually(()=>js("document.querySelectorAll('#tool-list .cm-switch').length"));
   assert.equal(count,25);
@@ -35,12 +53,12 @@ try{
   await js("document.querySelector('[data-nav=connection]').click()");
   assert.ok(await js("document.getElementById('mcp-url').textContent.endsWith('/mcp')"));
   assert.ok(await js("document.getElementById('password').textContent.startsWith('•')"));
-  await js("document.querySelector('[data-nav=activity]').click(); document.getElementById('range').value='0'; document.getElementById('range').dispatchEvent(new Event('change'));");
+  await js("document.querySelector('[data-nav=activity]').click(); document.getElementById('range').value='fit'; document.getElementById('range').dispatchEvent(new Event('change'));");
   await sleep(300);
   const shot=await cdp('Page.captureScreenshot',{format:'png'});
   const output=join(tmpdir(),'computer-mcp-ui.png');
   await writeFile(output,Buffer.from(shot.data,'base64'));
-  console.log('PASS: browser rendered '+rows+' actual events, '+count+' tool toggles, all five dashboard views, hidden passphrase');
+  console.log('PASS: browser rendered '+rows+' actual events, '+count+' tool toggles, dashboard, trace, calendar, statistics and settings, hidden passphrase');
   console.log('Screenshot: '+output);
 }finally{
   if(ws)ws.close();
