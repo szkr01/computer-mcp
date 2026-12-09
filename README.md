@@ -16,14 +16,16 @@
 
 ![Computer MCP のアクティビティ履歴画面](assets/activity.png)
 
-## できること
+## MCPツール一覧
 
-| カテゴリ | 機能 |
+| カテゴリ | ツール |
 | --- | --- |
-| **ファイル・文書** | テキスト・画像・URL の読み書き、差分編集、正規表現検索、Word (`.docx`)・Excel (`.xlsx`)・PDF の読み書き |
-| **シェル・プロセス** | PowerShell の実行・対話セッション、プロセス一覧・終了 |
-| **画面キャプチャ** | デスクトップ（全モニター／プライマリ）の PNG 取得（ローカル履歴 DB のみに保存） |
-| **ローカル管理画面** | アクティビティ履歴・統計、ツール単位の ON/OFF、共通指示 (Markdown) 編集、OAuth クライアント管理 |
+| **ファイル・文書** | `read_file`、`read_multiple_files`、`write_file`、`edit_file`、`write_pdf` |
+| **ファイル・ディレクトリ管理** | `create_directory`、`list_directory`、`get_file_info`、`move_file` |
+| **検索** | `search_files`、`start_search`、`get_more_search_results`、`list_searches`、`stop_search` |
+| **シェル・プロセス** | `shell`、`start_process`、`interact_with_process`、`read_process_output`、`list_sessions`、`force_terminate`、`list_processes`、`kill_process` |
+| **画面キャプチャ** | `take_screenshot` |
+| **設定・利用状況** | `get_config`、`get_recent_tool_calls`、`get_usage_stats` |
 
 ## インストール
 
