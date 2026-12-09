@@ -106,6 +106,28 @@ try:
     with opener.open(admin+path) as response:
         assert response.headers["Content-Type"]=="image/png" and response.read()==png
     assert req(path,root=base)[0]==404
+    catalog={t["name"]:t for t in rpc("tools/list")["tools"]}
+    assert "take_screenshot" in catalog
+    assert rpc("tools/call",{"name":"take_screenshot","arguments":{"display":"invalid"}})["isError"]
+    for display in ("all","primary"):
+        r=rpc("tools/call",{"name":"take_screenshot","arguments":{} if display=="all" else {"display":display}})
+        assert not r.get("isError"), r["content"][0]["text"]
+        meta=json.loads(r["content"][0]["text"])
+        shot=next(c for c in r["content"] if c["type"]=="image")
+        data=base64.b64decode(shot["data"],validate=True)
+        assert shot["mimeType"]=="image/png" and data[:8]==b"\x89PNG\r\n\x1a\n"
+        dimensions=(int.from_bytes(data[16:20],"big"),int.from_bytes(data[20:24],"big"))
+        assert dimensions==(meta["width"],meta["height"]) and min(dimensions)>0
+        assert meta["display"]==display and meta["bytes"]==len(data)
+        events=req("/api/history?kind=tool&q=take_screenshot&status=success&limit=1",root=admin)[2]["events"]
+        event_id=events[0]["id"]
+        detail=req("/api/history/"+str(event_id),root=admin)[2]
+        assert detail["artifacts"][0]["bytes"]==len(data)
+        path="/api/artifacts/"+str(event_id)+"/0"
+        with opener.open(admin+path) as response:
+            assert response.headers["Content-Type"]=="image/png" and response.read()==data
+        assert req(path,root=base)[0]==404
+        print(f"PASS: {display} screenshot {dimensions[0]}x{dimensions[1]}, {len(data)} bytes, persistent private artifact")
     timeline=req("/api/timeline",root=admin)[2]
     assert timeline["events"] and timeline["to"]>timeline["from"]
     assert any(e["id"]==event["id"] for e in timeline["events"])

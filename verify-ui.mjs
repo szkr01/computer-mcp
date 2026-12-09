@@ -159,7 +159,7 @@ try{
   await eventually(()=>js("document.getElementById('stats-period-label').textContent.includes('Last 90 days')"));await statLayout();
   await js("document.querySelector('[data-nav=tools]').click()");
   const count=await eventually(()=>js("document.querySelectorAll('#tool-list .cm-switch').length"));
-  assert.equal(count,25);
+  assert.equal(count,26);
   await js("document.querySelector('[data-nav=instructions]').click()");
   assert.ok(await js("document.getElementById('instructions').value.length>0"));
   assert.ok(await js("document.querySelector('#instruction-file').textContent.includes('instructions.md')&&document.getElementById('save').disabled"));

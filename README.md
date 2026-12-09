@@ -27,6 +27,9 @@ The single HTML embeds compiled Tailwind utilities for layout and the neutral de
 
 ## Tools
 
+`take_screenshot` captures the visible Windows desktop as a PNG MCP image content block, with `display: "all"` (default) or `"primary"`. The image is saved only in the local Activity history database; no screenshot file is created. Available when an interactive Windows desktop can be captured. The tool returns the visible screen, which may contain sensitive information; disable it in Tools if not needed.
+
+
 File/read/multiple/write/edit, directory/list/metadata/move, DOCX text/XML read/write/edit, Excel cell range read and XLSX creation, image content blocks, PDF text extraction and Latin text PDF creation/append, synchronous and persistent background search, single shell execution, persistent process stdin/stdout pagination, ConPTY interactive terminals and termination, OS process list/kill, non-secret config, tool activity, and usage statistics. Device/account/support tools from the commercial Desktop Commander service are intentionally not reproduced. Windows user rights apply; authorized shell commands are equivalent to local execution.
 
 ## Verify

@@ -1,4 +1,4 @@
-use super::*;
+﻿use super::*;
 use anyhow::bail;
 use base64::engine::general_purpose::STANDARD;
 use globset::Glob;
@@ -35,6 +35,13 @@ fn tool(name: &str, desc: &str, props: Value, required: &[&str], read: bool) -> 
 }
 pub fn catalog() -> Vec<Value> {
     vec![
+        tool(
+            "take_screenshot",
+            "Capture the current Windows desktop as a PNG image. Defaults to all monitors; use primary for the primary monitor only.",
+            json!({"display":{"type":"string","enum":["all","primary"],"description":"Display to capture","default":"all"}}),
+            &[],
+            true,
+        ),
         tool(
             "read_file",
             "Read local text, PDF, DOCX, Excel, image, HTTP(S) URL, or base64-encoded binary. Return selected lines or cells.",
@@ -821,6 +828,7 @@ fn blocking(a: Shared, name: &str, v: Value) -> Result<Value> {
     let src = || req(&v, "path").and_then(path);
     let enc = string(&v, "encoding");
     match name{
+        "take_screenshot"=>screenshot::capture(match v.get("display") { None => "all", Some(Value::String(s)) => s.as_str(), _ => bail!("display must be all or primary") }),
         "read_file"=>read_file(req(&v,"path")?,integer(&v,"start_line",1,1,u32::MAX as u64)? as usize,integer(&v,"max_lines",500,1,5000)? as usize,enc,string(&v,"sheet"),string(&v,"range")),
         "read_multiple_files"=>{
             let paths=v["paths"].as_array().ok_or_else(||anyhow!("paths must be array"))?;if paths.len()>30{bail!("Maximum 30 files")}

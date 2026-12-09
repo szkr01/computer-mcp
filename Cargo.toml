@@ -22,7 +22,7 @@ encoding_rs = "0.8"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "blocking"] }
 pdf-extract = "0.8"
 lopdf = "0.34"
-windows-sys = { version = "0.59", features = ["Win32_Foundation","Win32_UI_WindowsAndMessaging","Win32_UI_Shell","Win32_System_LibraryLoader","Win32_Graphics_Gdi"] }
+windows-sys = { version = "0.59", features = ["Win32_Foundation","Win32_UI_WindowsAndMessaging","Win32_UI_Shell","Win32_System_LibraryLoader","Win32_Graphics_Gdi","Win32_UI_HiDpi"] }
 calamine = "0.31"
 rust_xlsxwriter = "0.105"
 zip = { version = "4.6", default-features = false, features = ["deflate"] }
@@ -30,6 +30,7 @@ roxmltree = "0.20"
 portable-pty = "0.9"
 tokio-stream = { version = "0.1", features = ["sync"] }
 anyhow = "1"
+png = "0.18.1"
 
 [profile.release]
 strip = true

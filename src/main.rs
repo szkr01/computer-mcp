@@ -2,6 +2,7 @@
 mod auth;
 mod documents;
 mod history;
+mod screenshot;
 mod tools;
 mod tray;
 use anyhow::{Result, anyhow};
