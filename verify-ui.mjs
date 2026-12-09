@@ -43,6 +43,23 @@ try{
   await js("document.getElementById('timeline-elapsed').click()");
   assert.ok(await js("document.getElementById('timeline-elapsed').getAttribute('aria-pressed')==='true' && document.querySelectorAll('#timeline-lanes .cm-event-mark').length>0"));
   await js("document.getElementById('timeline-order').click()");
+  assert.ok(await js("!document.getElementById('clear-range')&&!document.getElementById('timeline-legend').textContent.includes('Click event')&&document.querySelector('#range option[value=fit]').textContent==='All activity'"));
+  const fullMarks=await js("document.querySelectorAll('#timeline-lanes .cm-event-mark').length"),fullLabel=await js("document.getElementById('timeline-range').textContent");
+  const anchor=await js("(()=>{const marks=document.querySelectorAll('#timeline-lanes .cm-event-mark'),e=marks[Math.floor(marks.length/2)],r=e.getBoundingClientRect();return {id:e.dataset.event,x:r.x+r.width/2,y:r.y+r.height/2}})()");
+  await cdp('Input.dispatchMouseEvent',{type:'mouseWheel',x:anchor.x,y:anchor.y,deltaX:0,deltaY:-450});
+  await eventually(()=>js("document.querySelectorAll('#timeline-lanes .cm-event-mark').length<"+fullMarks));
+  assert.ok(await js("(()=>{const r=document.querySelector('[data-event=\""+anchor.id+"\"]').getBoundingClientRect();return Math.abs(r.x+r.width/2-"+anchor.x+")<3})()"),'Cursor-anchored zoom');
+  const zoomLabel=await js("document.getElementById('timeline-range').textContent");
+  await cdp('Input.dispatchMouseEvent',{type:'mouseWheel',x:anchor.x,y:anchor.y,deltaX:0,deltaY:160,modifiers:8});
+  await eventually(()=>js("document.getElementById('timeline-range').textContent!=="+JSON.stringify(zoomLabel)));
+  const panLabel=await js("document.getElementById('timeline-range').textContent");
+  await cdp('Input.dispatchMouseEvent',{type:'mousePressed',button:'middle',clickCount:1,x:anchor.x,y:anchor.y});
+  await cdp('Input.dispatchMouseEvent',{type:'mouseMoved',button:'middle',buttons:4,x:anchor.x+100,y:anchor.y});
+  await cdp('Input.dispatchMouseEvent',{type:'mouseReleased',button:'middle',clickCount:1,x:anchor.x+100,y:anchor.y});
+  await eventually(()=>js("document.getElementById('timeline-range').textContent!=="+JSON.stringify(panLabel)));
+  await cdp('Input.dispatchMouseEvent',{type:'mouseWheel',x:anchor.x,y:anchor.y,deltaX:0,deltaY:2200});
+  await eventually(()=>js("document.getElementById('timeline-range').textContent==="+JSON.stringify(fullLabel)));
+  assert.equal(await js("document.querySelectorAll('#timeline-lanes .cm-event-mark').length"),fullMarks);
   await js("Array.from(document.querySelectorAll('#activity-rows [data-eventid]')).find(x=>x.textContent.includes('initialize'))?.click()");
   await eventually(()=>js("document.querySelector('#detail-body .cm-readable')?.textContent.length>0"));
   assert.ok(await js("(()=>{const a=document.querySelector('#detail-body .cm-readable'),b=document.querySelector('#detail-body .cm-json'),cs=e=>getComputedStyle(e);return [a,b].every(e=>e.parentElement.matches('.cm-detail-value')&&e.parentElement.querySelector('.cm-copy-button')&&cs(e).backgroundColor==='rgba(0, 0, 0, 0)'&&cs(e).borderTopWidth==='0px'&&cs(e).paddingTop==='0px')&&cs(a).fontSize===cs(b).fontSize&&cs(a).lineHeight===cs(b).lineHeight})()"));
@@ -74,7 +91,9 @@ try{
     assert.ok(await js("document.querySelectorAll('.cm-event-boundary').length===2 && document.querySelectorAll('.cm-event-mark[data-dimmed=true]').length>0 && document.querySelectorAll('#activity-rows [data-dimmed=true]').length>0"));
     await eventually(()=>js("(()=>{const box=document.getElementById('trace-scroll').getBoundingClientRect();return Array.from(document.querySelectorAll('#activity-rows [data-highlighted=true]')).some(r=>{const b=r.getBoundingClientRect();return b.top>=box.top&&b.bottom<=box.bottom})})()"));
     const rangeShot=await cdp('Page.captureScreenshot',{format:'png'});await writeFile(join(tmpdir(),'computer-mcp-selection.png'),Buffer.from(rangeShot.data,'base64'));
-    await js("document.getElementById('clear-range').click()");
+    const blank=await js("(()=>{const r=document.getElementById('timeline-lanes').getBoundingClientRect();return {x:r.left+15,y:r.top+3}})()");
+    await cdp('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...blank});
+    await cdp('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...blank});
     assert.equal(await js("document.querySelectorAll('.cm-event-mark[data-highlighted=true],#activity-rows [data-highlighted=true],.cm-event-boundary,[data-dimmed=true]').length"),0);
   }
   await js("document.querySelector('[data-nav=calendar]').click()");

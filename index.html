@@ -160,8 +160,10 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 .cm-trace-head{display:flex;align-items:center;gap:8px;padding-bottom:8px}
 .cm-trace-title{font-size:13px;font-weight:600}
 .cm-trace-range{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.cm-event-scroll{overflow:hidden;position:relative;width:100%;min-width:0}
-.cm-event-svg{display:block;width:100%;max-width:100%;user-select:none;touch-action:pan-y;overflow:hidden;cursor:crosshair}
+.cm-event-scroll{overflow:hidden;position:relative;width:100%;min-width:0;touch-action:none}
+.cm-event-svg{display:block;width:100%;max-width:100%;user-select:none;touch-action:none;overflow:hidden;cursor:crosshair}
+.cm-event-scroll[data-pan=true] .cm-event-svg,.cm-event-scroll[data-pan=true] .cm-event-mark{cursor:grabbing}
+.cm-event-grid{stroke:var(--line);stroke-width:1;opacity:.55;pointer-events:none}
 .cm-event-svg text{font-family:inherit;font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums;pointer-events:none}
 .cm-event-axis{stroke:var(--line);stroke-width:1}
 .cm-event-mark{cursor:pointer;stroke:transparent;stroke-width:1.5}
@@ -177,7 +179,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 .cm-event-brush{fill:var(--accent);fill-opacity:.12;pointer-events:none}
 .cm-event-boundary{stroke:var(--accent);stroke-width:2;pointer-events:none}
 .cm-event-selection{pointer-events:none}
-.cm-event-legend{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--muted);padding-top:5px}
+.cm-event-legend{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--muted);padding-top:4px;flex-wrap:wrap}
 .cm-event-legend span{display:inline-flex;gap:5px;align-items:center}
 .cm-event-legend i{width:8px;height:8px;border-radius:1px;display:inline-block}
 .cm-event-mode{display:flex;gap:2px;background:var(--page);border:1px solid var(--line);border-radius:5px;padding:2px}
@@ -271,8 +273,8 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 <section class="cm-dash-panel cm-dash-work"><div class="cm-dash-panel-head"><div><h2>Workspace activity</h2><p>Recorded folder paths and shell commands</p></div><button class="cm-dash-link" data-jump="statistics">Full statistics →</button></div><div class="cm-dash-work-grid"><div><h3>Most accessed folders</h3><div id="dashboard-folders"></div></div><div><h3>Recent commands</h3><div id="dashboard-commands"></div></div></div></section>
 </div></section>
 <section class="cm-view" id="view-activity">
-<div class="cm-trace-toolbar"><select id="range" class="cm-select"><option value="fit" selected>Fit recorded activity</option><option value="1">Last minute</option><option value="15">Last 15 minutes</option><option value="60">Last hour</option><option value="1440">Last 24 hours</option><option value="custom">Date range</option></select><select id="kind" class="cm-select"><option value="">All events</option><option value="tool">Tools</option><option value="process">Processes</option><option value="setup">Setup</option></select><select id="status" class="cm-select"><option value="">All states</option><option value="success">Success</option><option value="running">Running</option><option value="error">Error</option><option value="interrupted">Interrupted</option></select><button class="cm-btn cm-small cm-outline" id="pause">Pause live</button><input id="search" class="cm-input cm-trace-search" placeholder="Search tools, paths, commands…"><span class="cm-label" id="count">—</span></div>
-<div class="cm-trace-timeline"><div class="cm-trace-head"><span class="cm-trace-title">Activity timeline</span><span class="cm-trace-range" id="timeline-range">—</span><div class="cm-spacer"></div><div class="cm-event-mode"><button id="timeline-order" aria-pressed="true">Order</button><button id="timeline-elapsed" aria-pressed="false">Elapsed</button></div><span id="range-count" class="cm-label" aria-live="polite"></span><button class="cm-btn cm-small cm-outline" id="clear-range" disabled>Clear selection</button></div><div id="timeline-lanes" class="cm-event-scroll"></div><div class="cm-event-legend" id="timeline-legend"></div></div>
+<div class="cm-trace-toolbar"><select id="range" class="cm-select"><option value="fit" selected>All activity</option><option value="1">Last minute</option><option value="15">Last 15 minutes</option><option value="60">Last hour</option><option value="1440">Last 24 hours</option><option value="custom">Date range</option></select><select id="kind" class="cm-select"><option value="">All events</option><option value="tool">Tools</option><option value="process">Processes</option><option value="setup">Setup</option></select><select id="status" class="cm-select"><option value="">All states</option><option value="success">Success</option><option value="running">Running</option><option value="error">Error</option><option value="interrupted">Interrupted</option></select><button class="cm-btn cm-small cm-outline" id="pause">Pause live</button><input id="search" class="cm-input cm-trace-search" placeholder="Search tools, paths, commands…"><span class="cm-label" id="count">—</span></div>
+<div class="cm-trace-timeline"><div class="cm-trace-head"><span class="cm-trace-title">Activity timeline</span><span class="cm-trace-range" id="timeline-range">—</span><div class="cm-spacer"></div><div class="cm-event-mode"><button id="timeline-order" aria-pressed="true">Order</button><button id="timeline-elapsed" aria-pressed="false">Elapsed</button></div><span id="range-count" class="cm-label" aria-live="polite"></span></div><div id="timeline-lanes" class="cm-event-scroll"></div><div class="cm-event-legend" id="timeline-legend"></div></div>
 <div class="cm-trace-layout" id="split" data-detail="false"><div class="cm-trace-list"><div class="cm-trace-scroll" id="trace-scroll"><div class="cm-trace-row" data-header="true"><span>Time</span><span>Event</span><span>Operation</span><span class="cm-trace-summary">Request → result</span><span>Duration</span></div><div id="activity-rows"></div></div><div class="cm-trace-footer"><button id="prev-page" class="cm-btn cm-small cm-outline">←</button><button id="next-page" class="cm-btn cm-small cm-outline">→</button><span id="page-label">—</span><div class="cm-spacer"></div><span id="trace-total">—</span></div></div>
 <aside class="cm-inspector"><div class="cm-inspector-head"><div class="min-w-0"><div class="cm-inspector-name" id="detail-name"></div><div class="cm-sub" id="detail-meta"></div></div><div class="cm-spacer"></div><button id="close-detail" class="cm-btn cm-small cm-outline" title="Close details">×</button></div><div class="cm-inspector-tabs"><button data-detailtab="overview" aria-selected="true">Overview</button><button data-detailtab="request">Request</button><button data-detailtab="response">Result</button><button data-detailtab="schema">Schema</button><button data-detailtab="timing">Timing</button></div><div class="cm-inspector-body" id="detail-body"></div></aside></div></section>
 <section class="cm-view" id="view-calendar"><div class="cm-workspace"><h1 class="cm-page-title">Activity calendar</h1><p class="cm-page-sub">Daily tool calls · select a date to inspect activity.</p><div class="cm-calendar-grid"><div class="cm-box"><div class="cm-panel-header"><button id="cal-prev" class="cm-btn cm-small cm-outline">←</button><h3 id="cal-month"></h3><button id="cal-next" class="cm-btn cm-small cm-outline">→</button><div class="cm-spacer"></div><button id="cal-today" class="cm-btn cm-small cm-outline">Today</button></div><div id="cal-grid" class="cm-cal"></div></div><div class="cm-box cm-calendar-detail"><div class="cm-panel-header"><h3 id="cal-selected">Select a day</h3><div class="cm-spacer"></div><button id="cal-open" class="cm-btn cm-small cm-outline">Open trace →</button></div><div id="cal-detail"></div></div></div></div></section>
@@ -327,7 +329,7 @@ function traceParams(){
  if(range==='custom'&&customRange){[from,to]=customRange}else if(range!=='fit'&&range!=='custom'){from=now-Number(range)*60000;to=now+1}
  return {from:Math.floor(from),to:Math.ceil(to),kind:$('kind').value,status:$('status').value,q:$('search').value,offset:page*PAGE,limit:PAGE}
 }
-function resetTrace(){page=0;loadTrace()}
+function resetTrace(){page=0;timelineViewport=null;highlightRange=null;loadTrace()}
 for(const id of ['range','kind','status'])$(id).onchange=()=>{if(id==='range'&&$('range').value!=='custom')customRange=null;resetTrace()};
 $('search').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(resetTrace,220)};
 $('pause').onclick=()=>{live=!live;$('pause').textContent=live?'Pause live':'Resume live';if(live)loadTrace()};
@@ -335,47 +337,58 @@ $('prev-page').onclick=()=>{page=Math.max(0,page-1);loadTrace(false)};
 $('next-page').onclick=()=>{page++;loadTrace(false)};
 let highlightRange=null;
 function isHighlighted(e){return highlightRange!==null&&e.started>=highlightRange[0]&&e.started<=highlightRange[1]}
-function paintRange(){document.querySelectorAll('[data-eventid],.cm-event-mark').forEach(r=>{const hit=isHighlighted({started:Number(r.dataset.started)});r.dataset.highlighted=String(hit);r.dataset.dimmed=String(highlightRange!==null&&!hit)});$('clear-range').disabled=!highlightRange;const count=timelineData?.events.filter(isHighlighted).length||0;$('range-count').textContent=highlightRange?count+' highlighted':''}
+function paintRange(){document.querySelectorAll('[data-eventid],.cm-event-mark').forEach(r=>{const hit=isHighlighted({started:Number(r.dataset.started)});r.dataset.highlighted=String(hit);r.dataset.dimmed=String(highlightRange!==null&&!hit)});const count=timelineData?.events.filter(isHighlighted).length||0;$('range-count').textContent=highlightRange?count+' highlighted':''}
 function scrollHistory(e,index,total){const targetPage=Math.floor((total-1-index)/PAGE);const scroll=()=>document.querySelector('[data-eventid="'+e.id+'"]')?.scrollIntoView({block:'center',behavior:'instant'});if(page===targetPage&&document.querySelector('[data-eventid="'+e.id+'"]'))scroll();else{page=targetPage;loadTrace(false).then(scroll)}}
 function scrollHighlight(){if(!timelineData||!highlightRange)return;const events=timelineData.events,i=events.findLastIndex(isHighlighted);if(i>=0)scrollHistory(events[i],i,events.length)}
-$('clear-range').onclick=()=>{highlightRange=null;paintRange();if(timelineData)drawTimeline(timelineData)};
-function openTrace({from=0,to=0,q='',kind='',id=null}={}){if(from||to){customRange=[from,to];$('range').value='custom'}else{customRange=null;$('range').value='fit'}$('search').value=q;$('kind').value=kind;$('status').value='';page=0;switchView('activity');if(id!==null)selectEvent(id)}
-let timelineDragging=false,timelineMode='order';
+function clearTimelineSelection(){if(!highlightRange)return;highlightRange=null;paintRange();if(timelineData)drawTimeline(timelineData,true)}
+function openTrace({from=0,to=0,q='',kind='',id=null}={}){timelineViewport=null;highlightRange=null;if(from||to){customRange=[from,to];$('range').value='custom'}else{customRange=null;$('range').value='fit'}$('search').value=q;$('kind').value=kind;$('status').value='';page=0;switchView('activity');if(id!==null)selectEvent(id)}
+let timelineMode='order',timelineViewport=null,timelineGesture=null;
 window.addEventListener('resize',()=>{if(active==='activity'&&timelineData)drawTimeline(timelineData)});
 function svgNode(tag,attrs={},value){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(value!==undefined)e.textContent=value;return e}
 function highlightTimeline(){document.querySelectorAll('.cm-event-mark').forEach(e=>e.dataset.selected=String(Number(e.dataset.event)===selected))}
 function jumpEvent(e,index,total){selectEvent(e.id);scrollHistory(e,index,total)}
-function setTimelineMode(mode){timelineMode=mode;$('timeline-order').setAttribute('aria-pressed',String(mode==='order'));$('timeline-elapsed').setAttribute('aria-pressed',String(mode==='elapsed'));if(timelineData)drawTimeline(timelineData)}
+function setTimelineMode(mode){timelineMode=mode;timelineViewport=null;$('timeline-order').setAttribute('aria-pressed',String(mode==='order'));$('timeline-elapsed').setAttribute('aria-pressed',String(mode==='elapsed'));if(timelineData)drawTimeline(timelineData)}
 $('timeline-order').onclick=()=>setTimelineMode('order');$('timeline-elapsed').onclick=()=>setTimelineMode('elapsed');
-function drawTimeline(t){
- if(timelineDragging)return;timelineData=t;
+function drawTimeline(t,force=false){
+ if(timelineGesture&&!force)return;timelineData=t;
  const wrap=$('timeline-lanes'),legend=$('timeline-legend'),events=t.events,ordered=timelineMode==='order';
  wrap.replaceChildren();legend.replaceChildren();
- $('timeline-range').textContent=events.length.toLocaleString()+(t.total>events.length?' of '+t.total.toLocaleString():'')+' events · '+(ordered?'event order':fmtDuration(t.to-t.from)+' elapsed');
- if(!events.length){wrap.append(node('div','cm-note','No matching events'));paintRange();return}
- const kindOf=e=>e.kind==='tool'?'tool':e.kind==='process'?'process':'setup',kinds=new Set(events.map(kindOf));
- const lanes=['setup','process','tool'].filter(k=>kinds.has(k)),width=Math.max(1,wrap.clientWidth),pad=Math.min(12,width/8),inner=Math.max(1,width-pad*2),axisY=22,height=axisY+lanes.length*16+8,span=Math.max(1,t.to-t.from),step=inner/events.length;
- const positions=events.map((e,i)=>pad+step*i),xAt=n=>pad+inner*Math.max(0,Math.min(1,(n-t.from)/span)),xFor=(e,i)=>ordered?positions[i]:xAt(e.started);
- const svg=svgNode('svg',{class:'cm-event-svg',width,height,viewBox:'0 0 '+width+' '+height,role:'img','aria-label':ordered?'Individual events in chronological order':'Event durations on an elapsed-time axis'});
+ const count=events.length.toLocaleString()+(t.total>events.length?' of '+t.total.toLocaleString():'')+' events';
+ if(!events.length){$('timeline-range').textContent=count;wrap.append(node('div','cm-note','No matching events'));paintRange();return}
+ const kindOf=e=>e.kind==='tool'?'tool':e.kind==='process'?'process':'setup',kinds=new Set(events.map(kindOf)),lanes=['setup','process','tool'].filter(k=>kinds.has(k));
+ const width=Math.max(1,wrap.clientWidth),pad=Math.min(12,width/8),inner=Math.max(1,width-pad*2),axisY=22,height=axisY+lanes.length*16+8;
+ const fullLo=ordered?0:t.from,fullHi=ordered?events.length:Math.max(t.from+1,t.to),fullSpan=fullHi-fullLo,minSpan=Math.min(fullSpan,ordered?3:50);
+ function constrain(lo,hi){const span=Math.max(minSpan,Math.min(fullSpan,hi-lo));lo=Math.max(fullLo,Math.min(fullHi-span,lo));return [lo,lo+span]}
+ let [lo,hi]=timelineViewport?constrain(...timelineViewport):[fullLo,fullHi],span=hi-lo;
+ function setViewport(a,b){const next=constrain(a,b);timelineViewport=next[1]-next[0]>=fullSpan-.0001?null:next;drawTimeline(t,true)}
+ const toX=n=>pad+(n-lo)/span*inner,fromX=x=>lo+(x-pad)/inner*span,at=i=>ordered?i:events[i].started;
+ $('timeline-range').textContent=count+' · '+(ordered?(Math.floor(lo)+1)+'–'+Math.ceil(hi):fmtDuration(Math.round(span)))+(span<fullSpan?' · '+(fullSpan/span).toFixed(1)+'×':'');
+ const svg=svgNode('svg',{class:'cm-event-svg',width,height,viewBox:'0 0 '+width+' '+height,role:'img','aria-label':ordered?'Event order timeline':'Elapsed-time timeline'});
  svg.append(svgNode('line',{x1:pad,x2:width-pad,y1:axisY,y2:axisY,class:'cm-event-axis'}));
- const ticks=ordered?Math.min(events.length-1,Math.max(2,Math.min(10,Math.floor(width/140)))):Math.max(2,Math.min(10,Math.floor(width/140)));
- for(let k=0;k<=ticks;k++){const i=Math.min(events.length-1,Math.round(k*(events.length-1)/Math.max(1,ticks))),x=ordered?positions[i]:xAt(t.from+span*k/ticks),time=ordered?events[i].started:t.from+span*k/ticks,label=span>86400000?fmtDate(time):new Date(time).toLocaleTimeString('ja-JP',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});svg.append(svgNode('text',{x:k===ticks&&ticks?width-pad:x,y:15,'text-anchor':k===0?'start':k===ticks?'end':'middle'},label))}
+ const target=Math.max(2,Math.floor(inner/105)),raw=span/target;
+ let tick;if(ordered){const p=10**Math.floor(Math.log10(Math.max(1,raw)));tick=[1,2,5,10].map(x=>x*p).find(x=>x>=raw)||p*10;tick=Math.max(1,tick)}else{tick=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,15000,30000,60000,120000,300000,600000,900000,1800000,3600000,7200000,10800000,21600000,43200000,86400000,172800000,604800000,2592000000].find(x=>x>=raw)||Math.ceil(raw/2592000000)*2592000000}
+ const first=Math.ceil(lo/tick)*tick;
+ for(let v=first;v<=hi;v+=tick){if(ordered&&v>=events.length)break;const x=toX(v);if(x<pad||x>width-pad)continue;const label=ordered?'#'+(Math.floor(v)+1):span>86400000?fmtDate(v):tick<1000?fmtTime(Math.round(v)):fmtTime(Math.round(v)).slice(0,8);svg.append(svgNode('line',{x1:x,x2:x,y1:axisY,y2:height,class:'cm-event-grid'}),svgNode('text',{x:Math.max(pad,Math.min(width-pad,x)),y:15,'text-anchor':x-pad<45?'start':width-pad-x<45?'end':'middle'},label))}
  const selection=svgNode('g',{class:'cm-event-selection'});svg.append(selection);
- for(let i=0;i<events.length;i++){const e=events[i],kind=kindOf(e),x=xFor(e,i),w=ordered?Math.max(.12,step*.86):Math.min(Math.max(1.5,xAt(e.ended??Date.now())-x),Math.max(1.5,width-pad-x)),y=axisY+4+lanes.indexOf(kind)*16;
-  const rect=svgNode('rect',{x:x+(ordered?step*.07:0),y,width:w,height:12,rx:Math.min(1,w/3),class:'cm-event-mark','data-kind':kind,'data-status':e.status,'data-event':e.id,'data-started':e.started,'data-highlighted':String(isHighlighted(e)),'data-index':i,'data-selected':String(e.id===selected),tabindex:0});
+ for(let i=0;i<events.length;i++){const e=events[i],kind=kindOf(e),a=at(i),z=ordered?i+1:Math.max(a,e.ended??Date.now());if(z<lo||a>hi)continue;
+  const x0=toX(a),x1=toX(z),left=Math.max(pad,x0+(ordered?(x1-x0)*.07:0)),right=Math.min(width-pad,ordered?x1-(x1-x0)*.07:Math.max(x0+1.5,x1)),w=Math.max(.12,right-left),y=axisY+4+lanes.indexOf(kind)*16;
+  if(left>=width-pad||right<pad)continue;const rect=svgNode('rect',{x:left,y,width:w,height:12,rx:Math.min(1,w/3),class:'cm-event-mark','data-kind':kind,'data-status':e.status,'data-event':e.id,'data-started':e.started,'data-highlighted':String(isHighlighted(e)),'data-index':i,'data-selected':String(e.id===selected),tabindex:0});
   rect.append(svgNode('title',{},e.name+' · '+fmtFull(e.started)+' · '+duration(e)+' · '+e.status));rect.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();jumpEvent(e,i,events.length)}};svg.append(rect)}
  const boundaries=svgNode('g',{class:'cm-event-selection'});svg.append(boundaries);
- function showSelection(lo,hi){selection.replaceChildren();boundaries.replaceChildren();if(lo==null)return;selection.append(svgNode('rect',{x:lo,y:axisY,width:Math.max(1,hi-lo),height:height-axisY,class:'cm-event-brush'}));for(const x of [lo,hi])boundaries.append(svgNode('line',{x1:x,x2:x,y1:axisY,y2:height,class:'cm-event-boundary'}))}
- function restoreSelection(){if(!highlightRange){showSelection(null);return}if(!ordered){showSelection(xAt(highlightRange[0]),xAt(highlightRange[1]));return}const indices=events.map((e,i)=>isHighlighted(e)?i:-1).filter(i=>i>=0);if(!indices.length){showSelection(null);return}const a=indices[0],b=indices[indices.length-1];showSelection(positions[a],positions[b]+step)}
+ function showSelection(from,to){selection.replaceChildren();boundaries.replaceChildren();if(from==null||to<lo||from>hi)return;const x0=toX(from),x1=toX(to),a=Math.max(pad,x0),b=Math.min(width-pad,x1);selection.append(svgNode('rect',{x:a,y:axisY,width:Math.max(1,b-a),height:height-axisY,class:'cm-event-brush'}));for(const x of [x0,x1])if(x>=pad&&x<=width-pad)boundaries.append(svgNode('line',{x1:x,x2:x,y1:axisY,y2:height,class:'cm-event-boundary'}))}
+ function restoreSelection(){if(!highlightRange){showSelection(null);return}if(!ordered){showSelection(...highlightRange);return}const a=events.findIndex(isHighlighted),b=events.findLastIndex(isHighlighted);if(a<0){showSelection(null);return}showSelection(a,b+1)}
  for(const [kind,label,color] of [['tool','Tool calls','var(--warn)'],['process','Processes','var(--success)'],['setup','Setup','var(--done)']]){if(!kinds.has(kind))continue;const s=node('span'),dot=node('i');dot.style.background=color;s.append(dot,document.createTextNode(label));legend.append(s)}
  if(events.some(e=>e.status==='error')){const s=node('span'),dot=node('i');dot.style.background='var(--error)';s.append(dot,document.createTextNode('Error'));legend.append(s)}
- legend.append(node('span','cm-note','Click event · drag to highlight range'));
- let start=null,downIndex=null,prior=null,dragged=false;const pos=e=>Math.max(pad,Math.min(width-pad,(e.clientX-svg.getBoundingClientRect().left)*width/svg.getBoundingClientRect().width)),indexAt=x=>Math.min(events.length-1,Math.max(0,Math.floor((x-pad)/step)));
- function rangeAt(lo,hi){if(ordered){return [events[indexAt(lo)].started,events[indexAt(hi)].started]}return [Math.floor(t.from+(lo-pad)/inner*span),Math.ceil(t.from+(hi-pad)/inner*span)]}
- svg.onpointerdown=e=>{if(e.button!==0)return;start=pos(e);downIndex=e.target.dataset.index==null?null:Number(e.target.dataset.index);prior=highlightRange;dragged=false;timelineDragging=true;svg.setPointerCapture(e.pointerId)};
- svg.onpointermove=e=>{if(start===null)return;const x=pos(e);if(Math.abs(x-start)<4&&!dragged)return;dragged=true;const lo=Math.min(start,x),hi=Math.max(start,x);highlightRange=rangeAt(lo,hi);showSelection(lo,hi);paintRange()};
- svg.onpointerup=e=>{if(start===null)return;const x=pos(e),lo=Math.min(start,x),hi=Math.max(start,x);timelineDragging=false;start=null;if(!dragged&&hi-lo<4){const i=downIndex??(ordered?indexAt(x):events.reduce((best,item,j)=>Math.abs(xAt(item.started)-x)<Math.abs(xAt(events[best].started)-x)?j:best,0));jumpEvent(events[i],i,events.length);return}highlightRange=rangeAt(lo,hi);restoreSelection();paintRange();scrollHighlight()};
- svg.onpointercancel=()=>{timelineDragging=false;start=null;highlightRange=prior;restoreSelection();paintRange()};
+ const pos=e=>Math.max(pad,Math.min(width-pad,(e.clientX-wrap.getBoundingClientRect().left)*width/wrap.getBoundingClientRect().width)),indexAt=n=>Math.min(events.length-1,Math.max(0,Math.floor(n)));
+ function rangeAt(a,b){return ordered?[events[indexAt(a)].started,events[indexAt(Math.max(a,b-.000001))].started]:[Math.floor(a),Math.ceil(b)]}
+ wrap.onwheel=e=>{e.preventDefault();if(timelineGesture)return;const delta=e.deltaMode===1?e.deltaY*16:e.deltaY;
+  if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){const d=(e.deltaX||delta)*span/inner;setViewport(lo+d,hi+d);return}
+  const ratio=(pos(e)-pad)/inner,point=lo+ratio*span,nextSpan=Math.max(minSpan,Math.min(fullSpan,span*Math.exp(delta*.0025)));setViewport(point-ratio*nextSpan,point+(1-ratio)*nextSpan)};
+ wrap.oncontextmenu=e=>{e.preventDefault();clearTimelineSelection()};wrap.ondblclick=e=>{if(e.target.closest?.('.cm-event-mark'))return;timelineViewport=null;highlightRange=null;drawTimeline(t,true)};
+ wrap.onpointerdown=e=>{if(e.button!==0&&e.button!==1)return;if(e.button===1)e.preventDefault();timelineGesture={type:e.button===1?'pan':'select',x:pos(e),clientX:e.clientX,from:lo,to:hi,index:e.target.dataset.index==null?null:Number(e.target.dataset.index),prior:highlightRange,dragged:false};wrap.dataset.pan=String(e.button===1);wrap.setPointerCapture(e.pointerId)};
+ wrap.onpointermove=e=>{const g=timelineGesture;if(!g)return;if(g.type==='pan'){const delta=(g.clientX-e.clientX)*(g.to-g.from)/inner;setViewport(g.from+delta,g.to+delta);return}const x=pos(e);if(Math.abs(x-g.x)<4&&!g.dragged)return;g.dragged=true;const a=fromX(Math.min(g.x,x)),b=fromX(Math.max(g.x,x));highlightRange=rangeAt(a,b);showSelection(a,b);paintRange()};
+ wrap.onpointerup=e=>{const g=timelineGesture;if(!g)return;timelineGesture=null;wrap.dataset.pan='false';if(g.type==='pan'){drawTimeline(t,true);return}const x=pos(e);if(!g.dragged&&Math.abs(x-g.x)<4){if(g.index===null){clearTimelineSelection();return}if(highlightRange&&!isHighlighted(events[g.index]))clearTimelineSelection();jumpEvent(events[g.index],g.index,events.length);return}highlightRange=rangeAt(fromX(Math.min(g.x,x)),fromX(Math.max(g.x,x)));restoreSelection();paintRange();scrollHighlight()};
+ wrap.onpointercancel=()=>{const g=timelineGesture;timelineGesture=null;wrap.dataset.pan='false';if(g?.type==='select'){highlightRange=g.prior;restoreSelection();paintRange()}};
  wrap.append(svg);restoreSelection();paintRange()
 }
 function renderTrace(data){
