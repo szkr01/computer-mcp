@@ -200,8 +200,9 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 .cm-trace-layout[data-detail=false]{grid-template-columns:minmax(0,1fr)}
 .cm-trace-layout[data-detail=false] .cm-inspector{display:none}
 .cm-trace-list{display:flex;flex-direction:column;min-height:0;min-width:0}
-.cm-trace-scroll{flex:1;overflow:auto;min-height:0}
-.cm-trace-row{display:grid;grid-template-columns:100px 76px minmax(120px,175px) minmax(0,1fr) 75px;gap:9px;align-items:center;min-height:37px;padding:6px 16px;width:100%;border-bottom:.5px solid var(--line);font-size:12px;text-align:left}
+.cm-trace-scroll{flex:1;overflow:auto;min-height:0;overflow-anchor:none}
+.cm-trace-placeholder{color:var(--muted);padding:12px 16px;font-size:12px}
+.cm-trace-row{display:grid;grid-template-columns:100px 76px minmax(120px,175px) minmax(0,1fr) 75px;gap:9px;align-items:center;height:37px;min-height:37px;padding:6px 16px;width:100%;border-bottom:.5px solid var(--line);font-size:12px;text-align:left}
 .cm-trace-row[data-selected=true]{background:var(--selected)}
 .cm-trace-row[data-header=true]{position:sticky;top:0;z-index:1;background:var(--page);color:var(--caption);font-size:11px;font-weight:500}
 .cm-trace-operation{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -209,7 +210,6 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 .cm-trace-summary>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cm-trace-summary>span:last-child{color:var(--muted)}
 .cm-trace-arrow{flex:none;color:var(--caption)}
-.cm-trace-footer{padding:8px 16px;border-top:.5px solid var(--line);display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);flex-shrink:0}
 .cm-tag{font-size:11px;font-weight:500;border-radius:4px;padding:2px 5px;display:inline-block;width:max-content;background:var(--hover)}
 .cm-tag[data-kind=tool]{color:var(--warn)}
 .cm-tag[data-kind=process]{color:var(--success)}
@@ -275,7 +275,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 <section class="cm-view" id="view-activity">
 <div class="cm-trace-toolbar"><select id="range" class="cm-select"><option value="fit" selected>All activity</option><option value="1">Last minute</option><option value="15">Last 15 minutes</option><option value="60">Last hour</option><option value="1440">Last 24 hours</option><option value="custom">Date range</option></select><select id="kind" class="cm-select"><option value="">All events</option><option value="tool">Tools</option><option value="process">Processes</option><option value="setup">Setup</option></select><select id="status" class="cm-select"><option value="">All states</option><option value="success">Success</option><option value="running">Running</option><option value="error">Error</option><option value="interrupted">Interrupted</option></select><button class="cm-btn cm-small cm-outline" id="pause">Pause live</button><input id="search" class="cm-input cm-trace-search" placeholder="Search tools, paths, commands…"><span class="cm-label" id="count">—</span></div>
 <div class="cm-trace-timeline"><div class="cm-trace-head"><span class="cm-trace-title">Activity timeline</span><span class="cm-trace-range" id="timeline-range">—</span><div class="cm-spacer"></div><div class="cm-event-mode"><button id="timeline-order" aria-pressed="true">Order</button><button id="timeline-elapsed" aria-pressed="false">Elapsed</button></div><span id="range-count" class="cm-label" aria-live="polite"></span></div><div id="timeline-lanes" class="cm-event-scroll"></div><div class="cm-event-legend" id="timeline-legend"></div></div>
-<div class="cm-trace-layout" id="split" data-detail="false"><div class="cm-trace-list"><div class="cm-trace-scroll" id="trace-scroll"><div class="cm-trace-row" data-header="true"><span>Time</span><span>Event</span><span>Operation</span><span class="cm-trace-summary">Request → result</span><span>Duration</span></div><div id="activity-rows"></div></div><div class="cm-trace-footer"><button id="prev-page" class="cm-btn cm-small cm-outline">←</button><button id="next-page" class="cm-btn cm-small cm-outline">→</button><span id="page-label">—</span><div class="cm-spacer"></div><span id="trace-total">—</span></div></div>
+<div class="cm-trace-layout" id="split" data-detail="false"><div class="cm-trace-list"><div class="cm-trace-scroll" id="trace-scroll"><div class="cm-trace-row" data-header="true"><span>Time</span><span>Event</span><span>Operation</span><span class="cm-trace-summary">Request → result</span><span>Duration</span></div><div id="activity-rows"></div></div></div>
 <aside class="cm-inspector"><div class="cm-inspector-head"><div class="min-w-0"><div class="cm-inspector-name" id="detail-name"></div><div class="cm-sub" id="detail-meta"></div></div><div class="cm-spacer"></div><button id="close-detail" class="cm-btn cm-small cm-outline" title="Close details">×</button></div><div class="cm-inspector-tabs"><button data-detailtab="overview" aria-selected="true">Overview</button><button data-detailtab="request">Request</button><button data-detailtab="response">Result</button><button data-detailtab="schema">Schema</button><button data-detailtab="timing">Timing</button></div><div class="cm-inspector-body" id="detail-body"></div></aside></div></section>
 <section class="cm-view" id="view-calendar"><div class="cm-workspace"><h1 class="cm-page-title">Activity calendar</h1><p class="cm-page-sub">Daily tool calls · select a date to inspect activity.</p><div class="cm-calendar-grid"><div class="cm-box"><div class="cm-panel-header"><button id="cal-prev" class="cm-btn cm-small cm-outline">←</button><h3 id="cal-month"></h3><button id="cal-next" class="cm-btn cm-small cm-outline">→</button><div class="cm-spacer"></div><button id="cal-today" class="cm-btn cm-small cm-outline">Today</button></div><div id="cal-grid" class="cm-cal"></div></div><div class="cm-box cm-calendar-detail"><div class="cm-panel-header"><h3 id="cal-selected">Select a day</h3><div class="cm-spacer"></div><button id="cal-open" class="cm-btn cm-small cm-outline">Open trace →</button></div><div id="cal-detail"></div></div></div></div></section>
 <section class="cm-view" id="view-statistics"><div class="cm-dash cm-stats">
@@ -296,7 +296,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 
 'use strict';
 const $=id=>document.getElementById(id);
-let config=null,processes=[],clients=[],active='dashboard',live=true,selected=null,detail=null,detailTab='overview',page=0,timelineData=null,customRange=null,refreshTimer=null,searchTimer=null,toastTimer=null,revealed=false,statsData=null,traceSeq=0,detailSeq=0,calSeq=0;
+let config=null,processes=[],clients=[],active='dashboard',live=true,selected=null,detail=null,detailTab='overview',timelineData=null,customRange=null,refreshTimer=null,searchTimer=null,toastTimer=null,revealed=false,statsData=null,traceSeq=0,detailSeq=0,calSeq=0;
 const PAGE=150, DAY=86400000;
 const titles={dashboard:['Dashboard','Computer activity overview'],activity:['Activity','MCP requests, instructions and process execution'],calendar:['Calendar','Explore activity by date'],statistics:['Statistics','Tool, folder and command activity'],tools:['Tools','Enable and disable available actions'],instructions:['Instructions','Automatic context at initialization'],processes:['Processes','Persistent PowerShell sessions'],connection:['Connection','Public endpoint and OAuth clients']};
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
@@ -327,21 +327,19 @@ $('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?
 function traceParams(){
  const range=$('range').value,now=Date.now();let from=0,to=0;
  if(range==='custom'&&customRange){[from,to]=customRange}else if(range!=='fit'&&range!=='custom'){from=now-Number(range)*60000;to=now+1}
- return {from:Math.floor(from),to:Math.ceil(to),kind:$('kind').value,status:$('status').value,q:$('search').value,offset:page*PAGE,limit:PAGE}
+ return {from:Math.floor(from),to:Math.ceil(to),kind:$('kind').value,status:$('status').value,q:$('search').value,offset:0,limit:PAGE}
 }
-function resetTrace(){page=0;timelineViewport=null;highlightRange=null;loadTrace()}
+function resetTrace(){resetTraceList();timelineViewport=null;highlightRange=null;loadTrace()}
 for(const id of ['range','kind','status'])$(id).onchange=()=>{if(id==='range'&&$('range').value!=='custom')customRange=null;resetTrace()};
 $('search').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(resetTrace,220)};
 $('pause').onclick=()=>{live=!live;$('pause').textContent=live?'Pause live':'Resume live';if(live)loadTrace()};
-$('prev-page').onclick=()=>{page=Math.max(0,page-1);loadTrace(false)};
-$('next-page').onclick=()=>{page++;loadTrace(false)};
 let highlightRange=null;
 function isHighlighted(e){return highlightRange!==null&&e.started>=highlightRange[0]&&e.started<=highlightRange[1]}
 function paintRange(){document.querySelectorAll('[data-eventid],.cm-event-mark').forEach(r=>{const hit=isHighlighted({started:Number(r.dataset.started)});r.dataset.highlighted=String(hit);r.dataset.dimmed=String(highlightRange!==null&&!hit)});const count=timelineData?.events.filter(isHighlighted).length||0;$('range-count').textContent=highlightRange?count+' highlighted':''}
-function scrollHistory(e,index,total){const targetPage=Math.floor((total-1-index)/PAGE);const scroll=()=>document.querySelector('[data-eventid="'+e.id+'"]')?.scrollIntoView({block:'center',behavior:'instant'});if(page===targetPage&&document.querySelector('[data-eventid="'+e.id+'"]'))scroll();else{page=targetPage;loadTrace(false).then(scroll)}}
+function scrollHistory(e,index,total){const scroll=$('trace-scroll'),offset=total-1-index;scroll.scrollTop=Math.max(0,offset*TRACE_ROW-(scroll.clientHeight-TRACE_ROW)/2);renderVirtualTrace()}
 function scrollHighlight(){if(!timelineData||!highlightRange)return;const events=timelineData.events,i=events.findLastIndex(isHighlighted);if(i>=0)scrollHistory(events[i],i,events.length)}
 function clearTimelineSelection(){if(!highlightRange)return;highlightRange=null;paintRange();if(timelineData)drawTimeline(timelineData,true)}
-function openTrace({from=0,to=0,q='',kind='',id=null}={}){timelineViewport=null;highlightRange=null;if(from||to){customRange=[from,to];$('range').value='custom'}else{customRange=null;$('range').value='fit'}$('search').value=q;$('kind').value=kind;$('status').value='';page=0;switchView('activity');if(id!==null)selectEvent(id)}
+function openTrace({from=0,to=0,q='',kind='',id=null}={}){timelineViewport=null;highlightRange=null;if(from||to){customRange=[from,to];$('range').value='custom'}else{customRange=null;$('range').value='fit'}$('search').value=q;$('kind').value=kind;$('status').value='';resetTraceList();switchView('activity');if(id!==null)selectEvent(id)}
 let timelineMode='order',timelineViewport=null,timelineGesture=null;
 window.addEventListener('resize',()=>{if(active==='activity'&&timelineData)drawTimeline(timelineData)});
 function svgNode(tag,attrs={},value){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(value!==undefined)e.textContent=value;return e}
@@ -391,15 +389,26 @@ function drawTimeline(t,force=false){
  wrap.onpointercancel=()=>{const g=timelineGesture;timelineGesture=null;wrap.dataset.pan='false';if(g?.type==='select'){highlightRange=g.prior;restoreSelection();paintRange()}};
  wrap.append(svg);restoreSelection();paintRange()
 }
-function renderTrace(data){
- const list=$('activity-rows');list.replaceChildren();$('count').textContent=data.total+' events';$('trace-total').textContent=data.total+' matching events';$('page-label').textContent=data.total?((page*PAGE+1)+'–'+Math.min(data.total,(page+1)*PAGE)):'0';$('prev-page').disabled=page===0;$('next-page').disabled=(page+1)*PAGE>=data.total;
- if(!data.events.length){list.append(empty());return}
- for(const e of data.events){const r=node('button','cm-trace-row');r.dataset.selected=String(selected===e.id);r.dataset.eventid=e.id;r.dataset.started=e.started;r.dataset.highlighted=String(isHighlighted(e));r.dataset.dimmed=String(highlightRange!==null&&!isHighlighted(e));r.append(node('span','cm-mono cm-row-value',fmtTime(e.started)),tag(e),node('span','cm-trace-operation',e.name));const summary=node('span','cm-trace-summary');summary.append(node('span','',e.request||'—'));if(e.result){summary.append(node('span','cm-trace-arrow','→'),node('span','',e.result))}r.append(summary);const st=node('span','cm-status');st.append(dot(e.status),node('span','cm-row-value',duration(e)));r.append(st);r.onclick=()=>selectEvent(e.id);list.append(r)}
+const TRACE_ROW=37;let traceTotal=0,traceSnapshot=null,traceCache=new Map(),tracePending=new Map(),traceVersion=0,traceWindowKey='',traceFrame=0;
+function resetTraceList(){traceSeq++;traceVersion++;traceTotal=0;traceSnapshot=null;traceCache.clear();tracePending.clear();traceWindowKey='';$('activity-rows').replaceChildren();$('trace-scroll').scrollTop=0}
+function traceRow(e){const r=node('button','cm-trace-row');r.dataset.selected=String(selected===e.id);r.dataset.eventid=e.id;r.dataset.started=e.started;r.dataset.highlighted=String(isHighlighted(e));r.dataset.dimmed=String(highlightRange!==null&&!isHighlighted(e));r.append(node('span','cm-mono cm-row-value',fmtTime(e.started)),tag(e),node('span','cm-trace-operation',e.name));const summary=node('span','cm-trace-summary');summary.append(node('span','',e.request||'—'));if(e.result){summary.append(node('span','cm-trace-arrow','→'),node('span','',e.result))}r.append(summary);const st=node('span','cm-status');st.append(dot(e.status),node('span','cm-row-value',duration(e)));r.append(st);r.onclick=()=>selectEvent(e.id);return r}
+function traceSpacer(height){const d=node('div');d.style.height=height+'px';d.setAttribute('aria-hidden','true');return d}
+function ensureTraceChunk(chunk){if(!traceSnapshot||traceCache.has(chunk)||tracePending.has(chunk))return;const version=traceVersion,p={...traceSnapshot,offset:chunk*PAGE,limit:PAGE};const task=api(query('history',p));tracePending.set(chunk,task);task.then(data=>{if(version!==traceVersion)return;tracePending.delete(chunk);traceCache.set(chunk,data.events);traceWindowKey='';renderVirtualTrace()}).catch(e=>{if(version!==traceVersion)return;tracePending.delete(chunk);showToast(e.message)})}
+function renderVirtualTrace(){const list=$('activity-rows'),scroll=$('trace-scroll');if(!traceTotal){list.replaceChildren(empty());return}
+ const start=Math.max(0,Math.floor(scroll.scrollTop/TRACE_ROW/PAGE)),end=Math.min(Math.ceil(traceTotal/PAGE)-1,Math.floor((scroll.scrollTop+scroll.clientHeight+TRACE_ROW*2)/TRACE_ROW/PAGE)),chunks=[];
+ for(let c=start;c<=end;c++)chunks.push(c);const key=chunks.join(',')+'|'+traceTotal+'|'+chunks.map(c=>traceCache.has(c)).join(',');if(key===traceWindowKey)return;traceWindowKey=key;
+ const fragment=document.createDocumentFragment();fragment.append(traceSpacer(start*PAGE*TRACE_ROW));for(const c of chunks){const items=traceCache.get(c),size=Math.min(PAGE,traceTotal-c*PAGE);if(items){for(const e of items)fragment.append(traceRow(e));if(items.length<size)fragment.append(traceSpacer((size-items.length)*TRACE_ROW))}else{const pending=node('div','cm-trace-placeholder','Loading…');pending.style.height=size*TRACE_ROW+'px';fragment.append(pending);ensureTraceChunk(c)}}
+ fragment.append(traceSpacer(Math.max(0,traceTotal-(end+1)*PAGE)*TRACE_ROW));list.replaceChildren(fragment)
 }
+$('trace-scroll').addEventListener('scroll',()=>{if(traceFrame)return;traceFrame=requestAnimationFrame(()=>{traceFrame=0;renderVirtualTrace()})});
 async function loadTrace(withTimeline=true){
- const seq=++traceSeq,p=traceParams();try{
-  const tasks=[api(query('history',p))];if(withTimeline)tasks.push(api(query('timeline',p)));
-  const [data,t]=await Promise.all(tasks);if(seq!==traceSeq)return;renderTrace(data);if(t)drawTimeline(t);
+ const seq=++traceSeq,p=traceParams(),snapshot={...p,to:p.to||Date.now()+1};try{
+  const tasks=[api(query('history',snapshot))];if(withTimeline)tasks.push(api(query('timeline',p)));
+  const [data,t]=await Promise.all(tasks);if(seq!==traceSeq)return;
+  const scroll=$('trace-scroll'),previous=traceTotal,top=scroll.scrollTop,desired=Math.max(0,top>0&&previous?top+(data.total-previous)*TRACE_ROW:top),first=Math.min(Math.max(0,Math.ceil(data.total/PAGE)-1),Math.floor(desired/TRACE_ROW/PAGE)),last=Math.min(Math.ceil(data.total/PAGE)-1,Math.floor((desired+scroll.clientHeight+TRACE_ROW*2)/TRACE_ROW/PAGE)),visible=[];
+  for(let c=Math.max(1,first);c<=last;c++)visible.push(c);const refreshed=await Promise.all(visible.map(c=>api(query('history',{...snapshot,offset:c*PAGE,limit:PAGE}))));if(seq!==traceSeq)return;
+  traceVersion++;tracePending.clear();if(previous!==data.total)traceCache.clear();traceSnapshot=snapshot;traceTotal=data.total;traceCache.set(0,data.events);for(let i=0;i<visible.length;i++)traceCache.set(visible[i],refreshed[i].events);traceWindowKey='';
+  $('count').textContent=data.total+' events';renderVirtualTrace();if(previous!==data.total&&Math.abs(scroll.scrollTop-top)<2){scroll.scrollTop=desired;renderVirtualTrace()}if(t)drawTimeline(t);
   if(selected&&detail?.status==='running'){const latest=await api('history/'+selected);if(selected===latest.id){detail=latest;renderDetail()}}
  }catch(e){if(seq===traceSeq)showToast(e.message)}
 }

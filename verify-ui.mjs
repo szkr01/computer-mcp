@@ -34,6 +34,13 @@ try{
   const dashShot=await cdp('Page.captureScreenshot',{format:'png'});await writeFile(join(tmpdir(),'computer-mcp-dashboard.png'),Buffer.from(dashShot.data,'base64'));
   await js("document.querySelector('[data-nav=activity]').click()");
   const rows=await eventually(()=>js("document.querySelectorAll('#activity-rows [data-eventid]').length"));
+  assert.ok(await js("!document.getElementById('prev-page')&&!document.getElementById('next-page')&&!document.getElementById('page-label')"));
+  const oldest=await js("(async()=>{const total=Number(document.getElementById('count').textContent.split(' ')[0]);const r=await fetch('/api/history?offset='+Math.max(0,total-1)+'&limit=1').then(x=>x.json());return r.events[0].id})()");
+  await js("(()=>{const s=document.getElementById('trace-scroll');s.scrollTop=s.scrollHeight})()");
+  await eventually(()=>js("(()=>{const r=document.querySelector('[data-eventid=\""+oldest+"\"]'),s=document.getElementById('trace-scroll');return r&&r.getBoundingClientRect().bottom<=s.getBoundingClientRect().bottom+1})()"));
+  assert.ok(await js("document.querySelectorAll('#activity-rows [data-eventid]').length<=300"));
+  await js("document.getElementById('trace-scroll').scrollTop=0");
+  await eventually(()=>js("document.getElementById('trace-scroll').scrollTop===0&&document.querySelectorAll('#activity-rows [data-eventid]').length>0"));
   await eventually(()=>js("document.querySelectorAll('#timeline-lanes .cm-event-mark').length>0"));
   assert.ok(await js("document.querySelector('#timeline-lanes .cm-event-svg').getBoundingClientRect().height>=60"));
   assert.ok(await js("(()=>{const e=document.getElementById('timeline-lanes');return e.scrollWidth===e.clientWidth&&getComputedStyle(e).overflowX==='hidden'})()"));
