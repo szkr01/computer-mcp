@@ -45,6 +45,8 @@ try{
   await js("document.getElementById('timeline-order').click()");
   await js("Array.from(document.querySelectorAll('#activity-rows [data-eventid]')).find(x=>x.textContent.includes('initialize'))?.click()");
   await eventually(()=>js("document.querySelector('#detail-body .cm-readable')?.textContent.length>0"));
+  assert.ok(await js("(()=>{const a=document.querySelector('#detail-body .cm-readable'),b=document.querySelector('#detail-body .cm-json'),cs=e=>getComputedStyle(e);return [a,b].every(e=>e.parentElement.matches('.cm-detail-value')&&e.parentElement.querySelector('.cm-copy-button')&&cs(e).backgroundColor==='rgba(0, 0, 0, 0)'&&cs(e).borderTopWidth==='0px'&&cs(e).paddingTop==='0px')&&cs(a).fontSize===cs(b).fontSize&&cs(a).lineHeight===cs(b).lineHeight})()"));
+  const inspectorShot=await cdp('Page.captureScreenshot',{format:'png'});await writeFile(join(tmpdir(),'computer-mcp-initialize.png'),Buffer.from(inspectorShot.data,'base64'));
   await js("document.querySelector('[data-detailtab=request]').click()");
   assert.ok(await js("document.querySelectorAll('#detail-body .cm-j-key').length>0"));
   assert.ok(await js("(()=>{const b=document.querySelector('#detail-body .cm-copy-button');return b&&getComputedStyle(b).position==='absolute'&&getComputedStyle(b).opacity==='0'&&b.querySelector('svg')!==null})()"));

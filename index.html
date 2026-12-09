@@ -175,8 +175,8 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 .cm-copy-target:hover>.cm-copy-button,.cm-copy-target:focus-within>.cm-copy-button{opacity:.65;pointer-events:auto}
 .cm-copy-button:hover,.cm-copy-button:focus-visible{opacity:1!important;color:var(--accent)}
 .cm-copy-button svg{width:15px;height:15px;pointer-events:none}
-.cm-path-line>.cm-copy-button,.cm-kv .cm-copy-button{top:50%;transform:translateY(-50%)}
-.cm-path-text{font-family:var(--mono,Consolas,monospace);font-size:13px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;flex:1;min-width:0}
+.cm-kv .cm-copy-button{top:50%;transform:translateY(-50%)}
+.cm-path-text{min-width:0}
 .cm-path-text span{color:var(--secondary)}
 .cm-path-text strong{font-weight:600;color:var(--text);display:inline-block;max-width:100%;overflow-wrap:anywhere}
 .cm-trace-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(370px,38%);min-height:0;flex:1}
@@ -206,20 +206,20 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 .cm-inspector-tabs button{height:34px;border-bottom:2px solid transparent;color:var(--muted);white-space:nowrap;font-size:13px}
 .cm-inspector-tabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent)}
 .cm-inspector-body{overflow:auto;padding:16px;flex:1;min-height:0}
-.cm-field{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:.5px solid var(--line)}
-.cm-field>span:first-child{color:var(--muted);font-size:12px}
+.cm-field{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;padding:4px 0;line-height:1.65}
+.cm-field>span:first-child{color:var(--muted);font-size:13px}
 .cm-field>span:last-child{overflow-wrap:anywhere;font-size:13px}
-.cm-field:last-child{border-bottom:0}
-.cm-inspector-heading{font-size:13px;font-weight:600;color:var(--secondary);margin:18px 0 6px}
+.cm-inspector-heading{font-size:13px;font-weight:600;color:var(--secondary);margin:20px 0 8px}
 .cm-inspector-heading:first-child{margin-top:0}
-.cm-json{margin:0;background:var(--page);border:.5px solid var(--line);padding:12px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.65 "SF Mono","JetBrains Mono","Fira Code",Consolas,"Liberation Mono",Menlo,Courier;tab-size:2}
+.cm-detail-value{margin:0;min-width:0}
+.cm-detail-value>.cm-copy-button{top:0;right:0}
+.cm-json,.cm-readable,.cm-command,.cm-path-text{margin:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--text);font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+.cm-json,.cm-command,.cm-path-text{font-family:"SF Mono","JetBrains Mono","Fira Code",Consolas,"Liberation Mono",Menlo,Courier,monospace;tab-size:2}
 .cm-j-key{color:var(--accent)}
 .cm-j-string{color:#58a977}
 [data-theme=dark] .cm-j-string{color:#9dcc87}
 .cm-j-number{color:var(--done)}
 .cm-j-literal{color:var(--warn)}
-.cm-readable{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.65;background:var(--surface2);border:.5px solid var(--line);padding:12px;border-radius:8px}
-.cm-command{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 Consolas,"SF Mono","JetBrains Mono";background:var(--page);border:.5px solid var(--line);padding:9px;border-radius:8px;margin:0}
 .cm-image{max-width:100%;max-height:430px;object-fit:contain;border-radius:8px;background:var(--page);border:.5px solid var(--line);display:block;cursor:zoom-in}
 .cm-image-link{display:flex;align-items:center;gap:8px;margin:8px 0 14px;font-size:12px;color:var(--muted)}
 .cm-lightbox{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:32px}
@@ -370,30 +370,32 @@ $('close-detail').onclick=()=>{selected=null;detail=null;detailSeq++;highlightTi
 document.querySelectorAll('[data-detailtab]').forEach(e=>e.onclick=()=>{detailTab=e.dataset.detailtab;renderDetail()});
 function section(body,title){body.append(node('div','cm-inspector-heading',title))}
 function field(body,key,val){const r=node('div','cm-field');r.append(node('span','',key),node('span','',val==null?'—':String(val)));body.append(r)}
+function detailValue(body,content,text,label='Copy text',extra=''){const wrap=node('div','cm-detail-value cm-copy-target'+(extra?' '+extra:''));wrap.append(content,copyButton(label,()=>text));body.append(wrap)}
+function readableBlock(body,text,mono=false){detailValue(body,node(mono?'pre':'div',mono?'cm-command':'cm-readable',text),text,mono?'Copy output':'Copy text')}
 function jsonBlock(body,value){
  const source=JSON.stringify(value,null,2)??'null';const pre=node('pre','cm-json'),str=source.length>300000?source.slice(0,300000)+'\n… (display truncated)':source;
  const pattern=/"(?:\\.|[^"\\])*"(?=\s*:)|"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\b(?:true|false|null)\b/g;let last=0;
- for(const match of str.matchAll(pattern)){const token=match[0],idx=match.index;pre.append(document.createTextNode(str.slice(last,idx)));const cls=token.startsWith('"')?(/\s*:/.test(str.slice(idx+token.length,idx+token.length+5))?'cm-j-key':'cm-j-string'):['true','false','null'].includes(token)?'cm-j-literal':'cm-j-number';pre.append(node('span',cls,token));last=idx+token.length}pre.append(document.createTextNode(str.slice(last)));const target=node('div','cm-copy-target');target.append(pre,copyButton('Copy JSON',()=>source));body.append(target)
+ for(const match of str.matchAll(pattern)){const token=match[0],idx=match.index;pre.append(document.createTextNode(str.slice(last,idx)));const cls=token.startsWith('"')?(/\s*:/.test(str.slice(idx+token.length,idx+token.length+5))?'cm-j-key':'cm-j-string'):['true','false','null'].includes(token)?'cm-j-literal':'cm-j-number';pre.append(node('span',cls,token));last=idx+token.length}pre.append(document.createTextNode(str.slice(last)));detailValue(body,pre,source,'Copy JSON')
 }
 function showImage(src){$('lightbox-image').src=src;$('lightbox').hidden=false}
 $('close-image').onclick=()=>{$('lightbox').hidden=true;$('lightbox-image').removeAttribute('src')};$('lightbox').onclick=e=>{if(e.target===$('lightbox'))$('close-image').click()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lightbox').hidden)$('close-image').click()});
 function artifacts(body,d){if(!d.artifacts?.length)return;section(body,'Image previews');for(const a of d.artifacts){const src='/api/artifacts/'+d.id+'/'+a.index;const img=node('img','cm-image');img.src=src;img.alt='Image from '+d.name;img.loading='lazy';img.onclick=()=>showImage(src);const row=node('div','cm-image-link');row.append(node('span','',a.mime+' · '+(a.bytes<1024?a.bytes+' B':Math.round(a.bytes/1024)+' KiB')));const link=node('a','cm-link','Open original');link.href=src;link.target='_blank';link.rel='noopener';row.append(link);body.append(img,row)}}
-function readableResult(body,d){const out=d.output;if(out==null){body.append(empty('No result yet'));return}if(typeof out==='string'){body.append(node('pre','cm-command',out));return}if(typeof out.content==='string'){body.append(node('pre','cm-command',out.content));if(out.path)field(body,'Path',out.path);return}if(typeof out.output==='string'){body.append(node('pre','cm-command',out.output||'(No output)'));if(out.status)field(body,'Process status',JSON.stringify(out.status));return}jsonBlock(body,out)}
+function readableResult(body,d){const out=d.output;if(out==null){body.append(empty('No result yet'));return}if(typeof out==='string'){readableBlock(body,out,true);return}if(typeof out.content==='string'){readableBlock(body,out.content,true);if(out.path)field(body,'Path',out.path);return}if(typeof out.output==='string'){readableBlock(body,out.output||'(No output)',true);if(out.status)field(body,'Process status',JSON.stringify(out.status));return}jsonBlock(body,out)}
 function renderDetail(){
  if(!detail)return;const d=detail,body=$('detail-body');body.replaceChildren();$('detail-name').textContent=d.name;$('detail-meta').textContent=fmtFull(d.started)+' · '+d.status+' · '+duration(d);
  document.querySelectorAll('[data-detailtab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.detailtab===detailTab)));
  if(detailTab==='request'){section(body,'Request payload');jsonBlock(body,d.input);return}
  if(detailTab==='response'){artifacts(body,d);section(body,'Result payload');jsonBlock(body,d.output);return}
- if(detailTab==='schema'){const t=config?.tools.find(x=>x.name===d.name);if(t){section(body,t.name);body.append(node('div','cm-readable',t.description));section(body,'Input schema');jsonBlock(body,t.inputSchema)}else{section(body,'Protocol event');body.append(node('div','cm-note',d.kind==='context'?'MCP initialization and server instructions.':'No tool schema for this event.'))}return}
+ if(detailTab==='schema'){const t=config?.tools.find(x=>x.name===d.name);if(t){section(body,t.name);readableBlock(body,t.description);section(body,'Input schema');jsonBlock(body,t.inputSchema)}else{section(body,'Protocol event');body.append(node('div','cm-note',d.kind==='context'?'MCP initialization and server instructions.':'No tool schema for this event.'))}return}
  if(detailTab==='timing'){field(body,'Started',fmtFull(d.started));field(body,'Ended',d.ended==null?'Running':fmtFull(d.ended));field(body,'Duration',duration(d));field(body,'Event ID',d.id);field(body,'Client',d.client||'—');return}
  field(body,'Status',d.status);field(body,'Event',d.kind);field(body,'Duration',duration(d));
  if(d.name==='initialize'){
   section(body,'Connection');field(body,'Client',d.input?.clientInfo?.name||'—');field(body,'Client version',d.input?.clientInfo?.version||'—');field(body,'Protocol',d.output?.protocolVersion||d.input?.protocolVersion||'—');field(body,'Server',d.output?.serverInfo?.name||'—');
-  section(body,'Instructions delivered to the client');body.append(node('div','cm-readable',d.output?.instructions||'(No instructions)'));
+  section(body,'Instructions delivered to the client');readableBlock(body,d.output?.instructions||'(No instructions)');
   section(body,'Client capabilities');jsonBlock(body,d.input?.capabilities??{});return
  }
- if(d.input?.command){section(body,'Command');body.append(node('pre','cm-command',d.input.command));if(d.input.cwd)field(body,'Working directory',d.input.cwd)}
- else if(typeof d.input?.path==='string'){section(body,'Path');const line=node('div','cm-path-line cm-copy-target'),path=node('div','cm-path-text'),p=d.input.path,split=Math.max(p.lastIndexOf('\\'),p.lastIndexOf('/'))+1;const folder=node('span');for(const part of p.slice(0,split).match(/[^\\/]*[\\/]|[^\\/]+/g)||[]){folder.append(document.createTextNode(part),document.createElement('wbr'))}path.append(folder,node('strong','',p.slice(split)));line.append(path,copyButton('Copy path',()=>p));body.append(line)}
+ if(d.input?.command){section(body,'Command');readableBlock(body,d.input.command,true);if(d.input.cwd)field(body,'Working directory',d.input.cwd)}
+ else if(typeof d.input?.path==='string'){section(body,'Path');const path=node('div','cm-path-text'),p=d.input.path,split=Math.max(p.lastIndexOf('\\'),p.lastIndexOf('/'))+1;const folder=node('span');for(const part of p.slice(0,split).match(/[^\\/]*[\\/]|[^\\/]+/g)||[]){folder.append(document.createTextNode(part),document.createElement('wbr'))}path.append(folder,node('strong','',p.slice(split)));detailValue(body,path,p,'Copy path','cm-path-line')}
  else if(d.input&&Object.keys(d.input).length){section(body,'Request');jsonBlock(body,d.input)}
  artifacts(body,d);section(body,'Result');readableResult(body,d)
 }
