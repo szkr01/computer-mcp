@@ -12,7 +12,7 @@
 
 <br />
 
-タスクトレイに常駐し、Tailscale Funnel 経由で Gemini Connected App と安全に接続します。管理ダッシュボードはローカル (`127.0.0.1:18766`) のみで動作し、外部には公開されません。
+タスクトレイに常駐し、Tailscale Funnel 経由で Gemini Connected App と接続します。
 
 ![Computer MCP のアクティビティ履歴画面](assets/activity.png)
 
@@ -21,7 +21,7 @@
 | カテゴリ | 機能 |
 | --- | --- |
 | **ファイル・文書** | テキスト・画像・URL の読み書き、差分編集、正規表現検索、Word (`.docx`)・Excel (`.xlsx`)・PDF の読み書き |
-| **シェル・プロセス** | PowerShell 単発実行、ConPTY 対話セッションを含む常駐プロセス管理、OS プロセス一覧・終了 |
+| **シェル・プロセス** | PowerShell の実行・対話セッション、プロセス一覧・終了 |
 | **画面キャプチャ** | デスクトップ（全モニター／プライマリ）の PNG 取得（ローカル履歴 DB のみに保存） |
 | **ローカル管理画面** | アクティビティ履歴・統計、ツール単位の ON/OFF、共通指示 (Markdown) 編集、OAuth クライアント管理 |
 
@@ -29,7 +29,7 @@
 
 ### AI エージェントに任せる（推奨）
 
-お使いの AI コーディングエージェント（Claude Code / Codex / Gemini CLI / Cursor など）に、以下をそのままコピーして貼り付けてください。同梱の [`INSTALL.md`](INSTALL.md) に沿ってセットアップを進めます。
+AI コーディングエージェントに以下を入力してください。
 
 ```text
 https://github.com/szkr01/computer-mcp の INSTALL.md を読んで、このPCにインストールとセットアップを行ってください。環境変更を伴う手順の前は確認してください。
@@ -53,9 +53,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install.ps1
 
 ## セキュリティ
 
-- **管理画面はローカル限定**: `127.0.0.1:18766` は Funnel に公開されません
-- **OAuth 2.1 認証**: PKCE S256・Google コールバック許可リスト・ワンタイムコード・パスフレーズ同意・ローテーション付きリフレッシュトークンを強制
-- **権限と制御**: 認証情報は `%LOCALAPPDATA%\ComputerMCP` に制限付き ACL で保存され、不要なツールはダッシュボードから個別に無効化可能
+OAuth 2.1（PKCE）による接続認証に対応しています。
 
 ## アンインストール
 
@@ -69,7 +67,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\uninstall.ps1
 <summary>開発・検証コマンド</summary>
 
 ```powershell
-# フォーマット・ビルド・ユニットテスト（稼働中バイナリに影響なし）
+# フォーマット・ビルド・ユニットテスト
 cargo fmt --all -- --check
 cargo check --locked --all-targets
 cargo test --locked
