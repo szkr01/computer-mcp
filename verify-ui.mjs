@@ -104,7 +104,26 @@ try{
     assert.equal(await js("document.querySelectorAll('.cm-event-mark[data-highlighted=true],#activity-rows [data-highlighted=true],.cm-event-boundary,[data-dimmed=true]').length"),0);
   }
   await js("document.querySelector('[data-nav=calendar]').click()");
-  await eventually(()=>js("document.querySelectorAll('.cm-cal .cm-day').length>=28"));
+  await eventually(()=>js("document.querySelectorAll('.cm-cal-cell[data-day]').length>=28&&document.querySelector('.cm-cal-cell[data-selected=true]')"));
+  const daily=await (await fetch('http://127.0.0.1:18766/api/calendar?tz=540')).json();
+  assert.ok(daily.days.length>0);
+  const activeDay=await js("(()=>{const e=[...document.querySelectorAll('.cm-cal-cell[data-day]')].find(e=>e.querySelector('.cm-cal-volume'));if(!e)return null;e.click();return Number(e.dataset.day)})()");
+  assert.ok(activeDay);
+  const expected=await js("Number(document.getElementById('cal-events').textContent.replace(/,/g,''))");
+  assert.ok(expected>0);
+  await eventually(()=>js("document.querySelectorAll('.cm-cal-log-row').length>0"));
+  for(let n=100;n<expected;n+=100){await js("(()=>{const e=document.getElementById('cal-detail');e.scrollTop=e.scrollHeight;e.dispatchEvent(new Event('scroll'))})()");await eventually(()=>js("document.querySelectorAll('.cm-cal-log-row').length>="+Math.min(expected,n+100)))}
+  assert.equal(await js("document.querySelectorAll('.cm-cal-log-row').length"),expected);
+  assert.equal(await js("new Set([...document.querySelectorAll('.cm-cal-log-row')].map(e=>e.dataset.calEvent)).size"),expected);
+  await js("document.getElementById('cal-detail').scrollTop=0");
+  const calShot=await cdp('Page.captureScreenshot',{format:'png'});await writeFile(join(tmpdir(),'computer-mcp-calendar.png'),Buffer.from(calShot.data,'base64'));
+  assert.ok(await js("!document.querySelector('#cal-prev,#cal-next,#stats-prev,#stats-next,#stats-page-label')"));
+  // Test multiple months through the scrolling path; the real database contains only one month.
+  await js("calEarliest=calMonthKey(new Date())-6;calMonthCount=1;calRenderMonths()");
+  for(let i=0;i<2;i++)await js("(()=>{const e=document.getElementById('cal-months');e.scrollTop=e.scrollHeight;e.dispatchEvent(new Event('scroll'))})()");
+  assert.equal(await js("document.querySelectorAll('.cm-cal-month').length"),7);
+  await js("calMonthCount=0;loadCalendar()");
+  assert.ok(await js("(()=>{const a=document.getElementById('cal-months'),b=document.getElementById('cal-detail');return a.scrollWidth<=a.clientWidth+1&&b.scrollWidth<=b.clientWidth+1})()"));
   await js("document.querySelector('[data-nav=statistics]').click()");
   await eventually(()=>js("document.querySelectorAll('#stats-metrics .cm-dash-kpi').length===4&&document.querySelector('#stats-table tbody tr')"));
   const statLayout=async()=>assert.ok(await js("(()=>{const e=document.getElementById('stats-table'),charts=['stats-days','stats-hours'].map(id=>document.getElementById(id));return e.scrollWidth<=e.clientWidth+1&&charts.every(c=>{const s=c.querySelector('svg'),labels=Array.from(s.querySelectorAll('text')).filter(t=>t.getAttribute('y')==='214').map(t=>t.getBoundingClientRect());return labels.every((r,i)=>!i||r.left>=labels[i-1].right-1)})})()"),'Statistics layout and non-overlapping axis labels');
@@ -120,6 +139,13 @@ try{
   await js("document.querySelector('[data-stats-tab=commands]').click()");
   assert.ok(await js("document.querySelector('#stats-table th').textContent==='Command / working directory'"));
   await js("document.querySelector('[data-stats-tab=operations]').click()");
+  const fullStats=await (await fetch('http://127.0.0.1:18766/api/analytics?full=true')).json();
+  assert.ok(fullStats.folders.length===fullStats.folder_count);
+  // Browser-only fixture: exercise lazy rendering without altering the recorded database.
+  await js("(()=>{const base=statsData.operations[0];statsData={...statsData,operations:Array.from({length:205},(_,i)=>({...base,name:'scroll_test_'+String(i).padStart(3,'0')}))};statsShown=0;renderStatsTable()})()");
+  assert.equal(await js("document.querySelectorAll('#stats-table tbody tr').length"),80);
+  for(const expected of [160,205]){await js("(()=>{const e=document.getElementById('view-statistics');e.scrollTop=e.scrollHeight;e.dispatchEvent(new Event('scroll'))})()");await eventually(()=>js("document.querySelectorAll('#stats-table tbody tr').length>="+expected))}
+  await js("document.getElementById('view-statistics').scrollTop=0;statsShown=0;loadStats()");
   await js("document.getElementById('stats-range').value='90';document.getElementById('stats-range').dispatchEvent(new Event('change'))");
   await eventually(()=>js("document.getElementById('stats-period-label').textContent.includes('Last 90 days')"));await statLayout();
   await js("document.querySelector('[data-nav=tools]').click()");

@@ -43,6 +43,7 @@ struct Filter {
     offset: i64,
     limit: i64,
     tz: i64,
+    full: bool,
 }
 impl Default for Filter {
     fn default() -> Self {
@@ -55,6 +56,7 @@ impl Default for Filter {
             offset: 0,
             limit: 150,
             tz: 0,
+            full: false,
         }
     }
 }
@@ -354,7 +356,8 @@ async fn analytics(State(a): State<Shared>, Query(f): Query<Filter>) -> Response
         let mut daily = days.into_iter().collect::<Vec<_>>();
         daily.sort_by_key(|(d, _)| *d);
         let folder_count = paths.len();
-        let commands = tops(commands, 100)
+        let limit = if f.full { usize::MAX } else { 100 };
+        let commands = tops(commands, limit)
             .into_iter()
             .map(|mut v| {
                 let x = v["name"].as_str().unwrap_or("").to_owned();
@@ -366,8 +369,21 @@ async fn analytics(State(a): State<Shared>, Query(f): Query<Filter>) -> Response
             })
             .collect::<Vec<_>>();
         Ok(
-            json!({"total":total,"tools":tools,"types":tops(types,20),"operations":tops(tool_counts,100),"folder_count":folder_count,"folders":tops(paths,100),"commands":commands,"recent_commands":recent,"days":daily.into_iter().map(|(day,c)|json!({"day":day,"calls":c.calls,"errors":c.errors,"duration_ms":c.duration_ms})).collect::<Vec<_>>(),"hours":hours}),
+            json!({"total":total,"tools":tools,"types":tops(types,20),"operations":tops(tool_counts,limit),"folder_count":folder_count,"folders":tops(paths,limit),"commands":commands,"recent_commands":recent,"days":daily.into_iter().map(|(day,c)|json!({"day":day,"calls":c.calls,"errors":c.errors,"duration_ms":c.duration_ms})).collect::<Vec<_>>(),"hours":hours}),
         )
+    };
+    match work() {
+        Ok(v) => Json(v).into_response(),
+        Err(e) => error(e),
+    }
+}
+async fn calendar(State(a): State<Shared>, Query(f): Query<Filter>) -> Response {
+    let db = a.db.lock().unwrap();
+    let work = || -> Result<Value> {
+        let tz = f.tz.clamp(-840, 840) * 60_000;
+        let mut q = db.prepare("SELECT (started + ?1) / 86400000 AS day, count(*), sum(kind='tool'), sum(status='error'), max(coalesce(ended,started)) FROM events GROUP BY day ORDER BY day")?;
+        let days = q.query_map([tz], |r| Ok(json!({"day":r.get::<_,i64>(0)?,"events":r.get::<_,i64>(1)?,"tools":r.get::<_,i64>(2)?,"errors":r.get::<_,i64>(3)?,"updated":r.get::<_,i64>(4)?})))?.collect::<std::result::Result<Vec<_>,_>>()?;
+        Ok(json!({"days":days}))
     };
     match work() {
         Ok(v) => Json(v).into_response(),
@@ -380,5 +396,6 @@ pub fn router() -> Router<Shared> {
         .route("/api/history/{id}", get(detail))
         .route("/api/timeline", get(timeline))
         .route("/api/analytics", get(analytics))
+        .route("/api/calendar", get(calendar))
         .route("/api/artifacts/{id}/{index}", get(artifact))
 }
