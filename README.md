@@ -2,12 +2,6 @@
   <img src="assets/icon.png" width="88" height="88" alt="Computer MCP" />
   <h1>Computer MCP</h1>
   <p><strong>Gemini から自分の Windows PC を直接操作・確認できる、個人向けの常駐 MCP サーバー</strong></p>
-  <p>
-    <img src="https://img.shields.io/badge/Windows-10%2F11-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows 10/11" />
-    <img src="https://img.shields.io/badge/Rust-2024-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust" />
-    <img src="https://img.shields.io/badge/Protocol-MCP%202025--11--25-4176E6?style=flat-square" alt="MCP" />
-    <img src="https://img.shields.io/badge/License-MIT-22C55E?style=flat-square" alt="MIT License" />
-  </p>
 </div>
 
 <br />
